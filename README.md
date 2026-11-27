@@ -4,6 +4,7 @@
 | :--- | :--- |
 | `/` | 首頁（列出底下的東西） |
 | `/tutoring-availability/` | 家教可上課時段（中英雙語，自動換算訪客時區） |
+| `/lyrics-annotator/` | 歌詞標注 · 練唱（單檔工具，由 vault 的 `歌唱練習/tools/lyrics-annotator.html` 複製為 `index.html`） |
 
 要放新東西：開一個子資料夾，再到根目錄 `index.html` 的清單加一行連結。
 
