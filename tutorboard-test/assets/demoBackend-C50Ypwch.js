@@ -1,4 +1,4 @@
-import{j as e,x as t}from"./main-QI5fYKl6.js";var n={"zh-TW":`_（示範模式：這是預先寫好的回答，沒有真的呼叫 AI）_`,en:`_(Demo mode: a pre-written answer, no real AI call.)_`},r={"zh-TW":{calc:{"explain-step":[`**分部積分**：$\\int u\\,dv = uv - \\int v\\,du$
+import{M as e,x as t}from"./main-DS3UJb-h.js";var n={"zh-TW":`_（示範模式：這是預先寫好的回答，沒有真的呼叫 AI）_`,en:`_(Demo mode: a pre-written answer, no real AI call.)_`},r={"zh-TW":{calc:{"explain-step":[`**分部積分**：$\\int u\\,dv = uv - \\int v\\,du$
 
 - 選 $u = x$（微分後變簡單：$du = dx$），$dv = \\cos x\\,dx$（積得出來：$v = \\sin x$）
 - 代入：$\\int x\\cos x\\,dx = x\\sin x - \\int \\sin x\\,dx$
