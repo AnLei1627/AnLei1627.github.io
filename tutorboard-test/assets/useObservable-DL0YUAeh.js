@@ -1,0 +1,1 @@
+import{n as e}from"./jsx-runtime-DHXBON9B.js";var t=e();function n(e){return(0,t.useSyncExternalStore)(t=>e.subscribe(t),()=>e.get(),()=>e.get())}export{n as t};
