@@ -10,10 +10,10 @@
 </head>
 <body>
 <h1>AP Physics C 力學｜11/30 作業</h1>
-<p class="hw-subtitle">12/7（一）上課前完成，約 60 分鐘（可分兩天寫）</p>
-<p>第 13 堂的後半：橢圓軌道剩下的三題（題本練習 11–13），加上一組選擇題快問（題本練習 14–18）。題目跟題本一樣，可以對照 LINE 群組裡的題本 PDF。</p>
+<p class="hw-subtitle">12/7（一）上課前完成，11 題選擇題，約 30 分鐘</p>
+<p>第 13 堂的後半：橢圓軌道剩下的部分（題本練習 11–13，改成選擇題）加上一組選擇題快問（題本練習 14–18）。可以對照 LINE 群組裡的題本 PDF。</p>
 <div class="hw-hint">
-<strong>寫法要求：</strong>推導題第一行寫出你用的定律或式子（能量守恆、角動量守恆…），可以直接打字，也可以寫在紙上拍照上傳。選擇題每題先選答案，再用<strong>一行式子</strong>說明為什麼（例如「$U=-2K$，所以 $E=K+U=-K$」）。
+<strong>寫法：</strong>全部是選擇題。先在紙上或 Desmos 算一下再選，不要用猜的；算的過程不用交。
 </div>
 <div class="hw-hint">
 <strong>複習：</strong>週一的上課白板（含你寫的三題類題）在 LINE 群組的「第13堂 上課白板.pdf」，寫的時候可以開著對照。
@@ -28,54 +28,89 @@
 </div>
 <p class="hw-mode-note" style="margin-top:-6px">作答會自動存在這台裝置上，關掉頁面再打開也還在。</p>
 <ul class="hw-toc">
-  <li><a href="#p11">練習 11</a></li>
-  <li><a href="#p12">練習 12</a></li>
-  <li><a href="#p13">練習 13</a></li>
-  <li><a href="#mcq">練習 14–18 選擇題</a></li>
+  <li><a href="#p11">1–2 橢圓軌道的極限</a></li>
+  <li><a href="#p12">3–4 總能量</a></li>
+  <li><a href="#p13">5–6 和圓軌道比較</a></li>
+  <li><a href="#mcq">7–11 選擇題快問</a></li>
   <li><a href="#hw-submit">送出</a></li>
 </ul>
 
 <div class="hw-card" id="p11">
 <h3>練習 11　橢圓軌道的兩個極限（題本 p.15）</h3>
-<p>A satellite moves in an elliptical orbit around a planet of mass $M$. Its closest distance from the planet's center is $r_1$ and its farthest distance is $r_2$. Its speed at the closest point is</p>
+<p>A satellite of mass $m$ moves in an elliptical orbit around a planet of mass $M$. Its closest distance from the planet's center is $r_1$ and its farthest distance is $r_2$. Its speed at the closest point is</p>
 <p style="text-align:center">$\displaystyle v_1=\sqrt{\frac{2GMr_2}{r_1(r_1+r_2)}}$</p>
-<div class="hw-q" data-qid="P11-1" data-type="derive">
-  <div class="hw-prompt">(i) Let $r_2=r_1$. What does $v_1$ become, and what kind of trajectory is this?</div>
+<div class="hw-q" data-qid="P11a" data-type="mcq">
+  <div class="hw-prompt"><strong>1.</strong> If $r_2=r_1$, what does $v_1$ become?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $\sqrt{\dfrac{GM}{r_1}}$</div>
+    <div data-value="B">(B) $\sqrt{\dfrac{GM}{2r_1}}$</div>
+    <div data-value="C">(C) $\sqrt{\dfrac{2GM}{r_1}}$</div>
+    <div data-value="D">(D) $2\sqrt{\dfrac{GM}{r_1}}$</div>
+  </div>
 </div>
-<div class="hw-q" data-qid="P11-2" data-type="derive">
-  <div class="hw-prompt">(ii) Let $r_2\to\infty$. What does $v_1$ become, and what kind of trajectory is this?</div>
+<div class="hw-q" data-qid="P11b" data-type="mcq">
+  <div class="hw-prompt"><strong>2.</strong> As $r_2\to\infty$, what does $v_1$ approach, and what does this describe?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $\sqrt{GM/r_1}$; a circular orbit</div>
+    <div data-value="B">(B) $\sqrt{2GM/r_1}$; a circular orbit</div>
+    <div data-value="C">(C) $v_1\to\infty$; the satellite cannot have such an orbit</div>
+    <div data-value="D">(D) $\sqrt{2GM/r_1}$; the satellite just escapes</div>
+  </div>
 </div>
 </div>
 
 <div class="hw-card" id="p12">
 <h3>練習 12　橢圓軌道的總能量（題本 p.16）</h3>
-<p>A satellite of mass $m$ moves in an elliptical orbit around a planet of mass $M$, with closest distance $r_1$ and farthest distance $r_2$. Its speed at the closest point is $v_1=\sqrt{\dfrac{2GMr_2}{r_1(r_1+r_2)}}$.</p>
-<div class="hw-q" data-qid="P12-1" data-type="derive">
-  <div class="hw-prompt">(a) Show that the total energy of the orbit is $E=-\dfrac{GMm}{r_1+r_2}$.</div>
+<p>Same orbit as above.</p>
+<div class="hw-q" data-qid="P12a" data-type="mcq">
+  <div class="hw-prompt"><strong>3.</strong> Using $E=\tfrac12mv_1^2-\dfrac{GMm}{r_1}$, what is the total mechanical energy of the satellite–planet system?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $-\dfrac{GMm}{2r_1}$</div>
+    <div data-value="B">(B) $-\dfrac{GMm}{2(r_1+r_2)}$</div>
+    <div data-value="C">(C) $-\dfrac{GMm}{r_1+r_2}$</div>
+    <div data-value="D">(D) $-\dfrac{2GMm}{r_1+r_2}$</div>
+  </div>
 </div>
-<div class="hw-q" data-qid="P12-2" data-type="text">
-  <div class="hw-prompt">(b) How does this compare with a circular orbit? (Hint: let $r_1=r_2$.)</div>
+<div class="hw-q" data-qid="P12b" data-type="mcq">
+  <div class="hw-prompt"><strong>4.</strong> Two identical satellites orbit the same planet. Satellite 1 is in a circular orbit of radius $2R$. Satellite 2 is in an elliptical orbit with closest distance $R$ and farthest distance $3R$. How do their total energies compare?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $E_1>E_2$</div>
+    <div data-value="B">(B) $E_1=E_2$</div>
+    <div data-value="C">(C) $E_1&lt;E_2$</div>
+    <div data-value="D">(D) It depends on where satellite 2 is on its orbit</div>
+  </div>
 </div>
 </div>
 
 <div class="hw-card" id="p13">
 <h3>練習 13　和圓軌道的速率比較（題本 p.17）</h3>
-<p>A satellite moves in an elliptical orbit around a planet of mass $M$, with closest distance $r_1$ and farthest distance $r_2=3r_1$. Its speeds at those two points are</p>
-<p style="text-align:center">$\displaystyle v_1=\sqrt{\frac{2GMr_2}{r_1(r_1+r_2)}},\qquad v_2=\frac{r_1}{r_2}\,v_1.$</p>
-<div class="hw-q" data-qid="P13-1" data-type="derive">
-  <div class="hw-prompt">(i) Compare $v_1$ with the speed of a circular orbit of radius $r_1$. Explain physically.</div>
+<p>Now let $r_2=3r_1$. Let $v_{c1}=\sqrt{GM/r_1}$ be the speed of a circular orbit of radius $r_1$, and $v_{c2}=\sqrt{GM/r_2}$ the speed of a circular orbit of radius $r_2$. The speed at the farthest point is $v_2=\dfrac{r_1}{r_2}v_1$.</p>
+<div class="hw-q" data-qid="P13a" data-type="mcq">
+  <div class="hw-prompt"><strong>5.</strong> How does $v_1$ compare with $v_{c1}$?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $v_1=\tfrac12v_{c1}$</div>
+    <div data-value="B">(B) $v_1=v_{c1}$</div>
+    <div data-value="C">(C) $v_1=\sqrt{\tfrac32}\,v_{c1}$</div>
+    <div data-value="D">(D) $v_1=\sqrt2\,v_{c1}$</div>
+  </div>
 </div>
-<div class="hw-q" data-qid="P13-2" data-type="derive">
-  <div class="hw-prompt">(ii) Compare $v_2$ with the speed of a circular orbit of radius $r_2$. Explain physically.</div>
+<div class="hw-q" data-qid="P13b" data-type="mcq">
+  <div class="hw-prompt"><strong>6.</strong> Which statement about the farthest point is correct?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $v_2&lt;v_{c2}$: gravity is larger than the centripetal force needed for a circle there, so the satellite falls back inward</div>
+    <div data-value="B">(B) $v_2&lt;v_{c2}$: gravity is smaller than the centripetal force needed, so the satellite moves farther out</div>
+    <div data-value="C">(C) $v_2>v_{c2}$: gravity is larger than needed, so the satellite falls back inward</div>
+    <div data-value="D">(D) $v_2=v_{c2}$: the satellite moves in a circle at $r_2$</div>
+  </div>
 </div>
 </div>
 
 <div class="hw-card" id="mcq">
-<h3>練習 14–18　選擇題快問（題本 p.19–23）</h3>
-<p class="hw-hint">先判斷這題用哪一個關係（圓軌道的 $v$、$T$；圓軌道的能量；球內／球外的 $g$；能量守恆比較 $v^2$；橢圓端點 $r_1v_1=r_2v_2$），再寫一行式子確認。陷阱選項通常是「用錯關係」算出來的。</p>
+<h3>7–11　選擇題快問（題本練習 14–18，p.19–23）</h3>
+<p class="hw-hint">先判斷這題用哪一個關係（圓軌道的 $v$、$T$；圓軌道的能量；球內／球外的 $g$；能量守恆比較 $v^2$；橢圓端點 $r_1v_1=r_2v_2$），算一下再選。陷阱選項通常是「用錯關係」算出來的。</p>
 
 <div class="hw-q" data-qid="P14" data-type="mcq">
-  <div class="hw-prompt"><strong>練習 14.</strong> A satellite in a circular orbit has kinetic energy $K$. Taking $U=0$ at infinite separation, what is the total mechanical energy of the satellite–planet system?</div>
+  <div class="hw-prompt"><strong>7.</strong>（練習 14） A satellite in a circular orbit has kinetic energy $K$. Taking $U=0$ at infinite separation, what is the total mechanical energy of the satellite–planet system?</div>
   <div class="hw-options">
     <div data-value="A">(A) $-2K$</div>
     <div data-value="B">(B) $-K$</div>
@@ -83,12 +118,9 @@
     <div data-value="D">(D) $+\tfrac12K$</div>
   </div>
 </div>
-<div class="hw-q" data-qid="P14-why" data-type="text">
-  <div class="hw-prompt">練習 14 的一行式子：</div>
-</div>
 
 <div class="hw-q" data-qid="P15" data-type="mcq">
-  <div class="hw-prompt"><strong>練習 15.</strong> A planet of radius $R$ has uniform density. A miner weighs $W$ at the surface. What does the miner weigh at the bottom of a vertical shaft of depth $R/4$?</div>
+  <div class="hw-prompt"><strong>8.</strong>（練習 15） A planet of radius $R$ has uniform density. A miner weighs $W$ at the surface. What does the miner weigh at the bottom of a vertical shaft of depth $R/4$?</div>
   <div class="hw-options">
     <div data-value="A">(A) $\tfrac14W$</div>
     <div data-value="B">(B) $\tfrac{9}{16}W$</div>
@@ -96,12 +128,9 @@
     <div data-value="D">(D) $\tfrac{16}{9}W$</div>
   </div>
 </div>
-<div class="hw-q" data-qid="P15-why" data-type="text">
-  <div class="hw-prompt">練習 15 的一行式子：</div>
-</div>
 
 <div class="hw-q" data-qid="P16" data-type="mcq">
-  <div class="hw-prompt"><strong>練習 16.</strong> The escape speed from the surface of a planet with no atmosphere is $v_e$. A probe is launched from the surface and, very far from the planet, moves with speed $v_e$. What was its launch speed?</div>
+  <div class="hw-prompt"><strong>9.</strong>（練習 16） The escape speed from the surface of a planet with no atmosphere is $v_e$. A probe is launched from the surface and, very far from the planet, moves with speed $v_e$. What was its launch speed?</div>
   <div class="hw-options">
     <div data-value="A">(A) $v_e$</div>
     <div data-value="B">(B) $\sqrt2\,v_e$</div>
@@ -109,12 +138,9 @@
     <div data-value="D">(D) $2v_e$</div>
   </div>
 </div>
-<div class="hw-q" data-qid="P16-why" data-type="text">
-  <div class="hw-prompt">練習 16 的一行式子：</div>
-</div>
 
 <div class="hw-q" data-qid="P17" data-type="mcq">
-  <div class="hw-prompt"><strong>練習 17.</strong> A comet moves in an elliptical orbit around the Sun. Its farthest distance from the Sun is 5 times its nearest distance. What is the ratio of its speed at the nearest point to its speed at the farthest point?</div>
+  <div class="hw-prompt"><strong>10.</strong>（練習 17） A comet moves in an elliptical orbit around the Sun. Its farthest distance from the Sun is 5 times its nearest distance. What is the ratio of its speed at the nearest point to its speed at the farthest point?</div>
   <div class="hw-options">
     <div data-value="A">(A) $\tfrac15$</div>
     <div data-value="B">(B) $1$</div>
@@ -122,12 +148,9 @@
     <div data-value="D">(D) $5$</div>
   </div>
 </div>
-<div class="hw-q" data-qid="P17-why" data-type="text">
-  <div class="hw-prompt">練習 17 的一行式子：</div>
-</div>
 
 <div class="hw-q" data-qid="P18" data-type="mcq">
-  <div class="hw-prompt"><strong>練習 18.</strong> A satellite is moved from a circular orbit of radius $r$ to a circular orbit of radius $2r$ around the same planet. How do the satellite's kinetic energy $K$ and the total mechanical energy $E$ of the satellite–planet system change?</div>
+  <div class="hw-prompt"><strong>11.</strong>（練習 18） A satellite is moved from a circular orbit of radius $r$ to a circular orbit of radius $2r$ around the same planet. How do the satellite's kinetic energy $K$ and the total mechanical energy $E$ of the satellite–planet system change?</div>
   <div class="hw-options">
     <div data-value="A">(A) $K$ up, $E$ up</div>
     <div data-value="B">(B) $K$ up, $E$ down</div>
@@ -135,14 +158,18 @@
     <div data-value="D">(D) $K$ down, $E$ up</div>
   </div>
 </div>
-<div class="hw-q" data-qid="P18-why" data-type="text">
-  <div class="hw-prompt">練習 18 的一行式子：</div>
+</div>
+
+<div class="hw-card" id="unsure">
+<h3>（選填）哪幾題沒把握？</h3>
+<div class="hw-q" data-qid="unsure" data-type="text">
+  <div class="hw-prompt">寫題號就好，例如「4、6」。下週上課會先看這幾題。</div>
 </div>
 </div>
 
 <div class="hw-submit-section" id="hw-submit">
 <h2>送出</h2>
-<p class="hw-hint">寫到一半可以按「暫存到雲端」；全部寫完按「正式送出」。照片會一起上傳。送出後會顯示「老師已收到」和回條編號；之後想修改可以再送，每一版都會保留。</p>
+<p class="hw-hint">寫到一半可以按「暫存到雲端」；全部寫完按「正式送出」。送出後會顯示「老師已收到」和回條編號；之後想修改可以再送，每一版都會保留。</p>
 <div class="hw-submit-row">
   <button type="button" class="hw-draft-btn hw-btn hw-btn-secondary">☁️ 暫存到雲端</button>
   <button type="button" class="hw-submit-btn hw-btn">正式送出</button>
