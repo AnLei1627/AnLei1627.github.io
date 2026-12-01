@@ -1,1 +1,0 @@
-import{n as e}from"./jsx-runtime-Am8b9ysO.js";var t=e();function n(e){return(0,t.useSyncExternalStore)(t=>e.subscribe(t),()=>e.get(),()=>e.get())}export{n as t};
