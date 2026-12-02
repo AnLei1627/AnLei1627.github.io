@@ -78,7 +78,17 @@
         "勾幾項，看面板最下面的狀態"
       ],
       "expect": "顯示「已送出 HH:MM」，不再出現 422"
+    },
+    {
+      "id": "close-start",
+      "title": "〔開始上課〕可以先關掉、再打開",
+      "steps": [
+        "打開網頁，〔開始上課〕右上按 ×（或 Esc）",
+        "重新整理一次",
+        "按右上〔開始上課〕"
+      ],
+      "expect": "關掉後可以看白板；重新整理不會再自動跳出來；右上〔開始上課〕按了會再打開"
     }
   ],
-  "version": "770b409 on feat/consult-pages"
+  "version": "27916f0 on feat/consult-pages"
 }
