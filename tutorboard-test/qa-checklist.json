@@ -1,7 +1,68 @@
 {
-  "id": "consult-v6",
-  "title": "學習諮詢：還沒測完的（v5 剩下的＋筆記庫重試）",
+  "id": "audio-v1",
+  "title": "錄音上傳與逐字稿＋學習諮詢還沒測完的",
   "items": [
+    {
+      "section": "錄音（現在就能測）",
+      "id": "download-audio",
+      "title": "錄影紀錄〔下載錄音〕",
+      "steps": [
+        "在今天上 Brandon 的那台裝置開測試站",
+        "選單 →〔錄影紀錄〕→ 取消勾「只看這個白板」，找今天那筆（有寫「有錄音」）",
+        "按〔下載錄音〕"
+      ],
+      "expect": "下載一個 .webm（Windows／Chrome）或 .m4a（iPad Safari）錄音檔，播放聽得到你的聲音。iPad 上存到「檔案」。〔匯出〕現在只下載筆畫時間軸"
+    },
+    {
+      "section": "錄音（部署雲端中繼之後）",
+      "id": "deploy-r2",
+      "title": "雲端中繼開錄音存放",
+      "steps": [
+        "照 docs/cloud-relay.md 4.6 在 Mac 上做（開 R2、建 bucket、兩把鑰匙、wrangler deploy）",
+        "最後那行 curl 確認"
+      ],
+      "expect": "curl 回 {\"items\":[]}。卡在哪一步，把畫面上的訊息寫在備註"
+    },
+    {
+      "section": "錄音（部署雲端中繼之後）",
+      "id": "audio-key",
+      "title": "填錄音上傳鑰匙",
+      "steps": [
+        "上課的裝置：設定 →〔筆記庫〕→「錄音上傳鑰匙」貼上傳鑰匙 →〔儲存〕"
+      ],
+      "expect": "顯示「已設定（末四碼 xxxx）」。每台上課的裝置都要填一次"
+    },
+    {
+      "section": "錄音（部署雲端中繼之後）",
+      "id": "backfill",
+      "title": "補傳今天 Brandon 的錄音",
+      "steps": [
+        "在今天上課那台：〔錄影紀錄〕→ 今天那筆〔上傳錄音〕",
+        "問學生名字時打 Brandon"
+      ],
+      "expect": "顯示「錄音已上傳：家教/上課白板/2026-12-04 Brandon」"
+    },
+    {
+      "section": "錄音（部署雲端中繼之後）",
+      "id": "end-upload",
+      "title": "下課自動上傳",
+      "steps": [
+        "開一堂課（填學生，可以打 test），講幾句話、寫幾筆",
+        "〔下課〕→〔存進筆記庫並下課〕"
+      ],
+      "expect": "步驟多一行「上傳錄音」，最後顯示「✓ 錄音已上傳（x MB）」。失敗的話設定 → 筆記庫會出現「還沒傳上去的錄音」可以〔重試〕"
+    },
+    {
+      "section": "錄音（宿舍 Windows 裝好之後）",
+      "id": "whisper",
+      "title": "逐字稿進筆記庫",
+      "steps": [
+        "宿舍 Windows 照 tools/whisper-worker/README.md 裝好、試跑",
+        "等 5～10 分鐘（或手動跑一次）",
+        "到 teaching 的 家教/上課白板/2026-12-04 Brandon/"
+      ],
+      "expect": "多了 逐字稿.md（每句前面有時間，跟 lesson.md 同一條軸）與 transcript.json；雲端上的錄音被刪掉（--list 沒有它）。中文是繁體"
+    },
     {
       "section": "課前：自己就能測（上課前先過這幾項）",
       "id": "paste",
@@ -151,5 +212,5 @@
       "expect": "提示「今晚紀錄存進筆記庫：台大學習諮詢/日期/今晚紀錄.md」，每位同意的學生也有自己的資料夾（Claude 會去 GitHub 查）；要重試的話重試後清單變空。看到的整句提示寫在備註"
     }
   ],
-  "version": "7f78701 on claude/loving-galileo-78crs8"
+  "version": "58d51a5 on claude/loving-galileo-78crs8"
 }
