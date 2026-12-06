@@ -258,5 +258,5 @@
       "expect": "提示「今晚紀錄存進筆記庫：台大學習諮詢/日期/今晚紀錄.md」，每位同意的學生也有自己的資料夾（Claude 會去 GitHub 查）；要重試的話重試後清單變空。看到的整句提示寫在備註"
     }
   ],
-  "version": "4961c74 on claude/loving-galileo-78crs8"
+  "version": "d08520c on fix/case-folder"
 }
