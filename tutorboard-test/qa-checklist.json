@@ -1,95 +1,67 @@
 {
-  "id": "desmos-v1",
-  "title": "白板上的 Desmos 卡（AP 考試設定）",
+  "id": "self-study-v1",
+  "title": "自學模式：開始自學、存成筆記進 my-study",
   "items": [
     {
-      "section": "老師自己（不用學生）",
-      "id": "key",
-      "title": "填 Desmos 金鑰",
+      "section": "先準備（一次就好）",
+      "id": "token",
+      "title": "建自學筆記庫的 token",
       "steps": [
-        "右上〔AI〕旁的〔設定〕（或 ☰ →〔設定與 Prompt 庫…〕）→〔AI 與 API key〕",
-        "在「Desmos API 金鑰」貼上你拿到的金鑰 →〔儲存〕"
+        "GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token",
+        "Repository access 只選 AnLei1627/my-study；Permissions → Contents：Read and write",
+        "TutorBoard ☰ → 設定 →〔筆記庫〕，往下找「自學筆記庫」，貼上 token 按〔儲存〕，再按〔測試連線〕"
       ],
-      "expect": "欄位顯示「已設定（末四碼 ….）」"
+      "expect": "顯示「連得上 AnLei1627/my-study（私人）的 main 分支」；上面教學筆記庫的 token 沒有被換掉"
     },
     {
-      "section": "老師自己（不用學生）",
-      "id": "insert",
-      "title": "插入 Desmos、打算式",
+      "section": "自學",
+      "id": "start",
+      "title": "開始自學",
       "steps": [
-        "☰ →〔插入 Desmos〕",
-        "在 Desmos 左邊打 y=x^2，再開一列打 y=a sin(x)，拉 a 的拉桿"
+        "右上〔開始上課〕→ 選「自學」",
+        "主題填一個（例如「線性代數 特徵值」）→ 選中文"
       ],
-      "expect": "畫面中間出現 Desmos 卡，跟 desmos.com 一樣好打字、圖馬上出來；沒有「Desmos Trial Key」的提示"
+      "expect": "三個選項排一排；選自學後欄位變「主題」、白板預設新白板；按下去不跳 QR、左上白板名是「自學 主題」、右上按鈕是〔結束自學〕"
     },
     {
-      "section": "老師自己（不用學生）",
-      "id": "ap-config",
-      "title": "跟 AP 考試一樣的設定",
+      "section": "自學",
+      "id": "write-ask",
+      "title": "寫字、問 AI",
       "steps": [
-        "按 Desmos 左上的〔＋〕看選單",
-        "打一個資料表（例如 x_1、y_1 各三個數），下一列打 y_1 ~ a b^{x_1}"
+        "用筆寫一段推導，加一張文字卡",
+        "框選一段問 AI（有 API key 的話）"
       ],
-      "expect": "〔＋〕裡沒有 image、folder、note（考試版也沒有）；指數回歸下面的 Log mode 自動勾起來"
+      "expect": "跟平常一樣能寫、能問；沒有跳出麥克風權限"
     },
     {
-      "section": "老師自己（不用學生）",
-      "id": "scientific",
-      "title": "切換科學計算機",
+      "section": "自學",
+      "id": "save",
+      "title": "結束自學、存成筆記",
       "steps": [
-        "按卡片右上〔Scientific〕，算一個 3×4",
-        "再按〔Graphing〕"
+        "右上〔結束自學〕",
+        "看對話框顯示的路徑，勾「先讓 AI 整理成筆記」（有 API key 的話）→〔存成筆記並結束〕"
       ],
-      "expect": "變成 Desmos 科學計算機；切回繪圖時剛剛的算式都還在"
+      "expect": "路徑是 my-study 的 self-study/日期 主題/日期 主題.md；存好顯示 ✓ 和 commit 連結；白板多一頁 AI 整理的筆記"
     },
     {
-      "section": "老師自己（不用學生）",
-      "id": "pen",
-      "title": "用筆在 Desmos 上寫字",
+      "section": "在 Obsidian 看",
+      "id": "obsidian",
+      "title": "Obsidian 打開筆記",
       "steps": [
-        "切到筆，在 Desmos 的圖上畫一個圈",
-        "切回選取工具，按住卡片標題「Desmos」拖到別的地方"
+        "Mac 上 MyStudy 拉一下 GitHub 的最新版（git pull）",
+        "Obsidian 打開 self-study/日期 主題/日期 主題.md"
       ],
-      "expect": "用筆時是寫字（不會動到 Desmos），筆跡蓋在圖上；拖卡片時筆跡跟著走。用選取／手形工具時才是操作 Desmos"
+      "expect": "最上面是屬性（topic、date、tags）；有 AI 整理的筆記、每頁的圖、文字卡原文、問 AI 的回答（可折疊）；「還沒弄懂」顯示成 Q 問號的 callout"
     },
     {
-      "section": "老師自己（不用學生）",
-      "id": "zoom",
-      "title": "縮放白板",
+      "section": "在 Obsidian 看",
+      "id": "recent",
+      "title": "下次開始自學",
       "steps": [
-        "兩指縮放（或左下的百分比）把白板縮小、放大"
+        "再按〔開始上課〕→ 自學，點主題欄"
       ],
-      "expect": "Desmos 跟著卡片變大變小，停下來後字和圖是清楚的；縮很小時變成一張圖"
-    },
-    {
-      "section": "老師自己（不用學生）",
-      "id": "export",
-      "title": "匯出、重新整理",
-      "steps": [
-        "改完等兩秒，☰ →〔匯出 PNG〕",
-        "重新整理網頁"
-      ],
-      "expect": "匯出的圖裡 Desmos 卡有圖形（截圖）；重新整理後 Desmos 卡與算式都還在"
-    },
-    {
-      "section": "要有學生加入（一對一）",
-      "id": "student",
-      "title": "學生也能用（不用填金鑰）",
-      "steps": [
-        "開始上課，讓學生用平板加入",
-        "學生切到〔選取〕工具，在 Desmos 裡改你的算式或加一列"
-      ],
-      "expect": "學生那邊 Desmos 直接能用（不用填金鑰）；學生改的你這邊幾秒內看到，你改的他也看到；切 Scientific 兩邊一起切"
-    },
-    {
-      "section": "要有學生加入（一對一）",
-      "id": "ipad-keypad",
-      "title": "iPad 上的 Desmos 鍵盤",
-      "steps": [
-        "在 iPad 上點 Desmos 的算式列"
-      ],
-      "expect": "跳出 Desmos 自己的數學鍵盤（跟考試一樣），打字不會被白板吃掉"
+      "expect": "建議清單有剛才的主題；家教的學生欄沒有混進主題"
     }
   ],
-  "version": "15aafe1 on master"
+  "version": "bc5098b on master"
 }
