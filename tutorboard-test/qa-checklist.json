@@ -1,67 +1,55 @@
 {
-  "id": "self-study-v1",
-  "title": "自學模式：開始自學、存成筆記進 my-study",
+  "id": "finger-pan-v1",
+  "title": "U14：手指平移（iPad）",
   "items": [
     {
-      "section": "先準備（一次就好）",
-      "id": "token",
-      "title": "建自學筆記庫的 token",
+      "section": "iPad Safari，工具選〔筆〕",
+      "id": "one-finger",
+      "title": "一指平移",
       "steps": [
-        "GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token",
-        "Repository access 只選 AnLei1627/my-study；Permissions → Contents：Read and write",
-        "TutorBoard ☰ → 設定 →〔筆記庫〕，往下找「自學筆記庫」，貼上 token 按〔儲存〕，再按〔測試連線〕"
+        "工具保持在〔筆〕，不要切選取或手形",
+        "用一根手指在白板空白處拖"
       ],
-      "expect": "顯示「連得上 AnLei1627/my-study（私人）的 main 分支」；上面教學筆記庫的 token 沒有被換掉"
+      "expect": "畫面跟著手指移動，不會畫出線"
     },
     {
-      "section": "自學",
-      "id": "start",
-      "title": "開始自學",
+      "section": "iPad Safari，工具選〔筆〕",
+      "id": "two-finger",
+      "title": "兩指縮放",
       "steps": [
-        "右上〔開始上課〕→ 選「自學」",
-        "主題填一個（例如「線性代數 特徵值」）→ 選中文"
+        "兩根手指在白板上捏合、張開"
       ],
-      "expect": "三個選項排一排；選自學後欄位變「主題」、白板預設新白板；按下去不跳 QR、左上白板名是「自學 主題」、右上按鈕是〔結束自學〕"
+      "expect": "畫面縮小、放大"
     },
     {
-      "section": "自學",
-      "id": "write-ask",
-      "title": "寫字、問 AI",
+      "section": "iPad Safari，工具選〔筆〕",
+      "id": "after-pen",
+      "title": "用筆寫完再用手指",
       "steps": [
-        "用筆寫一段推導，加一張文字卡",
-        "框選一段問 AI（有 API key 的話）"
+        "用 Apple Pencil 寫幾個字，放開筆",
+        "等 1 秒，用一根手指拖"
       ],
-      "expect": "跟平常一樣能寫、能問；沒有跳出麥克風權限"
+      "expect": "畫面會移動（寫字後不會一直卡住）"
     },
     {
-      "section": "自學",
-      "id": "save",
-      "title": "結束自學、存成筆記",
+      "section": "iPad Safari，工具選〔筆〕",
+      "id": "palm",
+      "title": "手掌靠著寫字不會亂動",
       "steps": [
-        "右上〔結束自學〕",
-        "看對話框顯示的路徑，勾「先讓 AI 整理成筆記」（有 API key 的話）→〔存成筆記並結束〕"
+        "手掌靠在螢幕上，用 Apple Pencil 正常寫一行字"
       ],
-      "expect": "路徑是 my-study 的 self-study/日期 主題/日期 主題.md；存好顯示 ✓ 和 commit 連結；白板多一頁 AI 整理的筆記"
+      "expect": "筆跡正常、畫面沒有被手掌拖走"
     },
     {
-      "section": "在 Obsidian 看",
-      "id": "obsidian",
-      "title": "Obsidian 打開筆記",
+      "section": "iPad Safari，工具選〔筆〕",
+      "id": "after-toolbar",
+      "title": "用筆點工具列後再用手指",
       "steps": [
-        "Mac 上 MyStudy 拉一下 GitHub 的最新版（git pull）",
-        "Obsidian 打開 self-study/日期 主題/日期 主題.md"
+        "用 Apple Pencil 點工具列換顏色或換回筆",
+        "等 1 秒，用一根手指拖白板"
       ],
-      "expect": "最上面是屬性（topic、date、tags）；有 AI 整理的筆記、每頁的圖、文字卡原文、問 AI 的回答（可折疊）；「還沒弄懂」顯示成 Q 問號的 callout"
-    },
-    {
-      "section": "在 Obsidian 看",
-      "id": "recent",
-      "title": "下次開始自學",
-      "steps": [
-        "再按〔開始上課〕→ 自學，點主題欄"
-      ],
-      "expect": "建議清單有剛才的主題；家教的學生欄沒有混進主題"
+      "expect": "畫面會移動"
     }
   ],
-  "version": "bc5098b on master"
+  "version": "c325a8c on master"
 }
