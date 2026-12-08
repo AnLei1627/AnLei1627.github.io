@@ -1,54 +1,44 @@
 {
-  "id": "pdf-vector-v1",
-  "title": "匯出 PDF：手寫放大不會糊、照片用原圖",
+  "id": "card-align-v1",
+  "title": "匯出時題目卡跟手寫對齊（iPad／Mac Safari）",
   "items": [
     {
-      "section": "匯出 PDF",
+      "section": "在 iPad（或 Mac Safari）上匯出",
+      "id": "pdf-align",
+      "title": "PDF：卡片大小跟白板上一樣",
+      "steps": [
+        "開 12/7 柏諺第 14 堂的白板（或任何在題目卡上畫過線、圈過字的白板）",
+        "☰ →〔課後摘要與匯出…〕→〔匯出 PDF〕→ 下載、打開"
+      ],
+      "expect": "題目卡跟白板上一樣大；畫線、圈選的位置剛好對在卡片的字上，跟白板上看到的一樣"
+    },
+    {
+      "section": "在 iPad（或 Mac Safari）上匯出",
+      "id": "png-align",
+      "title": "PNG 也對齊",
+      "steps": [
+        "同一頁 ☰ →〔匯出 PNG〕"
+      ],
+      "expect": "跟白板上看到的一樣，卡片沒有縮小"
+    },
+    {
+      "section": "在 iPad（或 Mac Safari）上匯出",
+      "id": "card-sharp",
+      "title": "卡片清不清楚",
+      "steps": [
+        "把 PDF 裡的題目卡放大"
+      ],
+      "expect": "字清楚。如果對齊了但卡片字有點糊，告訴我（代表這台 Safari 走了保險的 1 倍版本，我再換方法）"
+    },
+    {
+      "section": "在 iPad（或 Mac Safari）上匯出",
       "id": "ink-zoom",
-      "title": "手寫字放大還是清楚",
+      "title": "手寫放大不會糊（上一版）",
       "steps": [
-        "開一個有很多手寫的白板（例如 12/7 柏諺第 14 堂）",
-        "☰ →〔課後摘要與匯出…〕→〔匯出 PDF〕→ 下載",
-        "用 iPad 的檔案／Mac 的預覽程式打開，把一個手寫字放到很大（10 倍以上）"
+        "把 PDF 裡的手寫字放大 10 倍以上"
       ],
-      "expect": "筆畫邊緣一直是平滑的線，不會變成一格一格的馬賽克或糊掉"
-    },
-    {
-      "section": "匯出 PDF",
-      "id": "photo-sharp",
-      "title": "照片、截圖清楚",
-      "steps": [
-        "同一份 PDF，放大白板上貼的照片或題目截圖"
-      ],
-      "expect": "跟原本貼上去的圖一樣清楚（原圖本身多清楚就多清楚）；有裁切的圖只出現裁切後的部分"
-    },
-    {
-      "section": "匯出 PDF",
-      "id": "cards",
-      "title": "文字卡、題目卡、AI 卡",
-      "steps": [
-        "放大 PDF 裡的文字卡／題目卡（有分數、根號的）"
-      ],
-      "expect": "字和公式清楚、沒有退回成純文字；顏色、位置跟白板上一樣"
-    },
-    {
-      "section": "匯出 PDF",
-      "id": "colors",
-      "title": "顏色、提問筆、練習框",
-      "steps": [
-        "有彩色筆、紫色提問筆、練習框（有標題）的頁匯出"
-      ],
-      "expect": "顏色跟白板一樣；練習框的淡藍底、框線、標題都在"
-    },
-    {
-      "section": "匯出 PDF",
-      "id": "size-speed",
-      "title": "檔案大小與速度",
-      "steps": [
-        "匯出一份很多頁的白板，記下匯出花多久、檔案多大（完成訊息有寫）"
-      ],
-      "expect": "不會比以前慢很多；檔案通常比以前小（只有照片多的白板可能差不多）"
+      "expect": "筆畫邊緣平滑"
     }
   ],
-  "version": "838c2cc on master"
+  "version": "be7f056 on master"
 }
