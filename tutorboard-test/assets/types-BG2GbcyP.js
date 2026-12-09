@@ -1,1 +1,0 @@
-var e=new Set([`tutor`,`student`,`ai`]);function t(e){return{x:e.x,y:e.y,w:e.w,h:e.h}}function n(t){let n=t,r=typeof n.author==`string`&&e.has(n.author),i=n.authorId===void 0||typeof n.authorId==`string`&&n.authorId!==``;if(r&&i)return t;let a={...t,author:r?t.author:`tutor`};return i||delete a.authorId,a}export{n,t};

@@ -1,28 +1,15 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <link rel="icon" type="image/svg+xml" href="/tutorboard-test/favicon.svg" />
-    <link rel="manifest" href="/tutorboard-test/manifest.webmanifest" />
-    <title>TutorBoard</title>
-    <script type="module" crossorigin src="/tutorboard-test/assets/main-BCPZlUmu.js"></script>
-    <link rel="modulepreload" crossorigin href="/tutorboard-test/assets/pointer-BDHBC_sX.js">
-    <link rel="modulepreload" crossorigin href="/tutorboard-test/assets/preload-helper-BTsB2fMn.js">
-    <link rel="modulepreload" crossorigin href="/tutorboard-test/assets/jsx-runtime-DHXBON9B.js">
-    <link rel="modulepreload" crossorigin href="/tutorboard-test/assets/types-BG2GbcyP.js">
-    <link rel="modulepreload" crossorigin href="/tutorboard-test/assets/id-9m5wpGaX.js">
-    <link rel="modulepreload" crossorigin href="/tutorboard-test/assets/renderer-DecZNdI8.js">
-    <link rel="modulepreload" crossorigin href="/tutorboard-test/assets/useObservable-DL0YUAeh.js">
-    <link rel="modulepreload" crossorigin href="/tutorboard-test/assets/observable-hBjRt6oR.js">
-    <link rel="modulepreload" crossorigin href="/tutorboard-test/assets/build-upVQYa_o.js">
-    <link rel="modulepreload" crossorigin href="/tutorboard-test/assets/db-CDbx8mmQ.js">
-    <link rel="stylesheet" crossorigin href="/tutorboard-test/assets/main-CV81XYet.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorBoard</title>
+<!-- 2026-12-09 起只有一個網站：tutorboard-test/ 一律轉到 tutorboard/（保留 ?board=、#k= 等） -->
+<script>
+location.replace('/tutorboard/' + location.search + location.hash)
+</script>
+</head>
+<body style="font-family:system-ui;padding:16px">
+<p>TutorBoard 搬到 <a href="/tutorboard/">anlei1627.github.io/tutorboard/</a>。</p>
+</body>
 </html>

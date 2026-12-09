@@ -1,1 +1,0 @@
-function e(){let e=globalThis.crypto;if(e&&typeof e.randomUUID==`function`)return e.randomUUID();let t=new Uint8Array(16);if(e&&typeof e.getRandomValues==`function`)e.getRandomValues(t);else for(let e=0;e<t.length;e++)t[e]=Math.floor(Math.random()*256);let n=``;for(let e of t)n+=`useandom26T198340PX75pxJACKVERYMINDBUSHWOLFGQZbfghjklqvwyzrict`[e&63];return n}export{e as t};
