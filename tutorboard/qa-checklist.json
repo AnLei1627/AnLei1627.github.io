@@ -1,45 +1,236 @@
 {
-  "id": "lab-tutor-v1",
-  "title": "介面實驗室：一對一家教（一位模擬學生）",
+  "id": "talk-v1",
+  "title": "研習簡報（?talk=…）第一期",
   "items": [
     {
-      "section": "介面實驗室",
-      "id": "tutor-open",
-      "title": "一對一：學生加入",
+      "section": "打開",
+      "id": "menu",
+      "title": "選單〔🎤 研習簡報〕",
       "steps": [
-        "電腦打開白板，左上選單 → 〔📐 介面實驗室〕",
-        "上排按〔iPad 橫〕，再按〔一對一〕，等 5～10 秒"
+        "電腦 Chrome 打開白板，左上選單 → 〔🎤 研習簡報〕",
+        "用學生身分（掃 QR 加入）打開一次，看選單"
       ],
-      "expect": "老師框是家教課（中間「示範學生・家教 N 分｜下課」）；右上出現〔● 學生 Nms〕〔看學生畫面〕〔鎖定視角〕；右邊欄有一個放大的學生畫面"
+      "expect": "老師端開出版本選單；學生端選單裡沒有這一項"
     },
     {
-      "section": "介面實驗室",
-      "id": "tutor-writing",
-      "title": "學生會寫字、按寫好了",
+      "section": "打開",
+      "id": "versions",
+      "title": "三個版本與時間",
       "steps": [
-        "等 20 秒左右，看老師框的白板與右上學生徽章"
+        "打開 https://anlei1627.github.io/tutorboard/?talk=1",
+        "每個版本的〔全播〕和〔10 分鐘〕各點一次再回來"
       ],
-      "expect": "老師的白板上會出現學生寫的波浪線；徽章有時出現 ✎ 或〔✓ 寫好了〕"
+      "expect": "故事線 14:45／8:50、品質面向 15:30／9:35、現場互動 11:55／6:25；點進去是第一張投影片"
     },
     {
-      "section": "介面實驗室",
-      "id": "tutor-leave",
-      "title": "學生離開又回來",
+      "section": "操作",
+      "id": "pager",
+      "title": "簡報筆（或鍵盤）翻頁",
       "steps": [
-        "按學生畫面右上的 ×",
-        "等幾秒，再按〔＋ 加一位〕"
+        "開 night 精簡版，用簡報筆按下一步、上一步",
+        "在 join 演示頁按到四拍演完，不碰滑鼠再按下一步",
+        "點一下白板（老師框）之後再按下一步"
       ],
-      "expect": "按 × 後老師右上的學生徽章變斷線或消失；加一位後學生回來、徽章又有 ms"
+      "expect": "每按一下演一拍或換一張；點過白板之後照樣翻得動；記下簡報筆送的是哪些鍵（PageDown／→）"
     },
     {
-      "section": "介面實驗室",
-      "id": "tutor-other-sizes",
-      "title": "換尺寸看擠不擠",
+      "section": "操作",
+      "id": "presenter",
+      "title": "P 講者畫面",
       "steps": [
-        "在〔一對一〕下依序按〔iPad 直〕〔手機〕〔筆電〕"
+        "按 P 開講者畫面，拖到筆電螢幕",
+        "在任一邊翻頁"
       ],
-      "expect": "每個尺寸都重新開一次課、學生重新加入；看得到右上學生那一排擠不擠（擠的地方用〔📍 標註〕記下來）"
+      "expect": "兩個視窗同步；備註字看得清楚；計時會動；講者畫面上有舞台燈（綠＝好、黃＝逾時）"
+    },
+    {
+      "section": "操作",
+      "id": "fullscreen",
+      "title": "F 全螢幕",
+      "steps": [
+        "筆電 Chrome 按 F，再按一次"
+      ],
+      "expect": "進入／離開全螢幕，畫面不破版"
+    },
+    {
+      "section": "操作",
+      "id": "ipad",
+      "title": "用 iPad 打開簡報",
+      "steps": [
+        "iPad Safari 打開 https://anlei1627.github.io/tutorboard/?talk=night&short=1",
+        "左右滑或點角落翻頁到最後"
+      ],
+      "expect": "自動是截圖版，有一行說明為什麼；不會卡住"
+    },
+    {
+      "section": "刪模組",
+      "id": "outline",
+      "title": "G 大綱取消勾選",
+      "steps": [
+        "按 G，取消勾一個模組（例如 lang）",
+        "關掉大綱重新整理，再按 G",
+        "按〔複製網址〕，在另一台或無痕視窗貼上打開"
+      ],
+      "expect": "總時間跟著變少；重新整理後還記得；另一台打開也少了那個模組"
+    },
+    {
+      "section": "演示",
+      "id": "demo-join",
+      "title": "join 掃 QR 就有自己的頁",
+      "steps": [
+        "打開 https://anlei1627.github.io/tutorboard/?talk=1&m=join",
+        "按下一步到每一拍演完"
+      ],
+      "expect": "模擬生 甲乙丙依序出現在學生列，各自有自己的頁；丁停在加入畫面；右下小字看得到；講者畫面的燈是綠的"
+    },
+    {
+      "section": "演示",
+      "id": "demo-seen",
+      "title": "seen 每個人都被看見",
+      "steps": [
+        "打開 https://anlei1627.github.io/tutorboard/?talk=1&m=seen",
+        "按下一步到每一拍演完"
+      ],
+      "expect": "甲寫字時格子亮「寫字中」；丙按寫好了轉綠；點甲的格子看到他的頁；右下小字看得到；講者畫面的燈是綠的"
+    },
+    {
+      "section": "演示",
+      "id": "demo-bring",
+      "title": "bring 帶過來一起聽",
+      "steps": [
+        "打開 https://anlei1627.github.io/tutorboard/?talk=1&m=bring",
+        "按下一步到每一拍演完"
+      ],
+      "expect": "〔帶誰過來？〕選乙，乙跳到甲的頁；按〔復原〕乙回自己的頁；右下小字看得到；講者畫面的燈是綠的"
+    },
+    {
+      "section": "演示",
+      "id": "demo-push",
+      "title": "push 推題",
+      "steps": [
+        "打開 https://anlei1627.github.io/tutorboard/?talk=1&m=push",
+        "按下一步到每一拍演完"
+      ],
+      "expect": "題目推給乙，乙在練習框寫三行、按寫好了轉綠；老師回乙的頁用紅筆圈錯；右下小字看得到；講者畫面的燈是綠的"
+    },
+    {
+      "section": "演示",
+      "id": "demo-lang",
+      "title": "lang 學生選的語言",
+      "steps": [
+        "打開 https://anlei1627.github.io/tutorboard/?talk=1&m=lang",
+        "按下一步到每一拍演完"
+      ],
+      "expect": "丙的〔言語〕選單日文被選著；老師問 AI 出卡，〔看學生版〕切換中文／日文；右下小字看得到；講者畫面的燈是綠的"
+    },
+    {
+      "section": "演示",
+      "id": "demo-ai",
+      "title": "ai 類題與檢查答案",
+      "steps": [
+        "打開 https://anlei1627.github.io/tutorboard/?talk=1&m=ai",
+        "按下一步到每一拍演完"
+      ],
+      "expect": "問 AI 有回答（示範資料、不連外）；側欄、AI 看到什麼都出來；右下小字看得到；講者畫面的燈是綠的"
+    },
+    {
+      "section": "演示",
+      "id": "demo-take",
+      "title": "take 帶得走（現場操作）",
+      "steps": [
+        "打開 https://anlei1627.github.io/tutorboard/?talk=1&m=take",
+        "按下一步到每一拍演完"
+      ],
+      "expect": "口訣卡加框；乙的選單亮〔匯出 PDF〕（不按）；老師的〔課後摘要與匯出…〕對話框（不按匯出）。不要按〔今天結束〕；右下小字看得到；講者畫面的燈是綠的"
+    },
+    {
+      "section": "演示",
+      "id": "demo-privacy",
+      "title": "privacy 隱私與同意",
+      "steps": [
+        "打開 https://anlei1627.github.io/tutorboard/?talk=1&m=privacy",
+        "按下一步到每一拍演完"
+      ],
+      "expect": "丁不勾分享、按〔不同意，只使用白板〕；名單上丁「不存」、甲「可分享」；右下小字看得到；講者畫面的燈是綠的"
+    },
+    {
+      "section": "演示",
+      "id": "speed",
+      "title": "在會場那台機器上的速度",
+      "steps": [
+        "用 12/15 要用的筆電開 night 精簡版從頭按到尾",
+        "每個演示頁記一下等多久"
+      ],
+      "expect": "每拍幾秒內演完；沒有自動換成「示意圖」截圖（有的話記下是哪一頁）"
+    },
+    {
+      "section": "演示",
+      "id": "background",
+      "title": "停在文字頁一分鐘再進演示頁",
+      "steps": [
+        "在一張文字頁停 60 秒",
+        "按下一步進演示頁"
+      ],
+      "expect": "3 秒內可以演"
+    },
+    {
+      "section": "備援",
+      "id": "b-r",
+      "title": "B 換截圖、R 重開",
+      "steps": [
+        "在演示頁按 B，再按 B",
+        "在演示頁按 R"
+      ],
+      "expect": "B：換成截圖再切回真介面；R：舞台重開（新房間）後照樣能演"
+    },
+    {
+      "section": "離線",
+      "id": "offline",
+      "title": "開好之後關 Wi-Fi 重新整理",
+      "steps": [
+        "有網路時打開 night 精簡版，從頭按到尾一遍",
+        "關掉 Wi-Fi，重新整理",
+        "再從頭按到尾"
+      ],
+      "expect": "斷網也能播完，演示頁照樣是真介面"
+    },
+    {
+      "section": "離線",
+      "id": "usb",
+      "title": "USB 單檔",
+      "steps": [
+        "在 Mac 上跑 npm run talk:usb，把 dist-talk-usb/index.html 複製到隨身碟",
+        "在會場筆電雙擊打開，選版本翻完；按 N 看備註、按 P 開講者畫面"
+      ],
+      "expect": "打得開、能翻完；演示頁是截圖；備註看得到"
+    },
+    {
+      "section": "內容",
+      "id": "text",
+      "title": "逐頁讀文字與講者備註",
+      "steps": [
+        "開 night 全播，打開講者畫面逐頁讀"
+      ],
+      "expect": "沒有講過頭（已實作講成已驗證、一晚講成常態、不存檔、全程加密）；沒有任何名字、國籍"
+    },
+    {
+      "section": "內容",
+      "id": "caveat",
+      "title": "每個演示頁右下的小字",
+      "steps": [
+        "逐個演示頁看右下角"
+      ],
+      "expect": "還沒真機測、還在開發中的功能，畫面上看得到這句話；沒有被翻頁鈕蓋住"
+    },
+    {
+      "section": "內容",
+      "id": "numbers",
+      "title": "數字頁",
+      "steps": [
+        "看 facts、review 兩頁的數字與備註"
+      ],
+      "expect": "每個數字主人都認得出處；review 寫的是「個人頁的兩位開錄約一小時後才開始寫」（原本的「晚約一小時才到」重算不出來，已拿掉）"
     }
   ],
-  "version": "2301e9e on master"
+  "version": "2b035dd on master"
 }
