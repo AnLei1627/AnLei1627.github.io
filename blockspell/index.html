@@ -61,37 +61,43 @@ button{cursor:pointer}
 .world{position:relative;aspect-ratio:1/.9}
 .world canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .world canvas:active{cursor:grabbing}
-.hud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+.hud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px 8px;pointer-events:none}
+.vbar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.vbar .btn[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.vbar .btn:disabled{opacity:.45;cursor:not-allowed}
+.mk{background:var(--sheet);margin-left:5px;padding:0 4px;font:700 12px var(--mono)}
+.mk:empty{display:none}
+.mk.ok{color:var(--ok)}.mk.no{color:var(--bad)}
 .hud>*{pointer-events:auto}
 #count{font:700 16px/1 var(--mono);background:var(--ink);color:var(--sheet);padding:5px 9px}
 .dragtip{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--ink-2);pointer-events:none}
-.views{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.views.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:460px}
-.views figure{margin:0;padding:8px 8px 4px;min-width:0}
-.views figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;min-height:28px}
-.views .where{font:400 12px var(--mono);color:var(--ink-2);white-space:nowrap}
-.views canvas{display:block;width:100%;aspect-ratio:1/1}
-.views figure.ok{border-color:var(--ok);box-shadow:5px 5px 0 var(--ok)}
 .mark{font-weight:700;color:var(--ok)}
 .legend{margin:0;font-size:13.5px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:4px 16px}
 .legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:5px;border:1.5px solid var(--ink)}
-.stamp{position:absolute;right:4%;top:-36px;transform:rotate(-7deg);font:700 clamp(18px,3.2vw,28px)/1 var(--display);color:var(--ok);border:4px solid var(--ok);padding:6px 12px;background:var(--sheet);letter-spacing:.06em;animation:thunk .28s cubic-bezier(.2,1.6,.4,1)}
+.stamp{position:absolute;right:12px;bottom:12px;transform:rotate(-7deg);font:700 clamp(18px,3.2vw,28px)/1 var(--display);color:var(--ok);border:4px solid var(--ok);padding:6px 12px;background:var(--sheet);letter-spacing:.06em;animation:thunk .28s cubic-bezier(.2,1.6,.4,1)}
 @keyframes thunk{from{transform:rotate(-7deg) scale(2.2);opacity:0}}
 </style>
 <section class="stage" aria-label="World">
   <div class="world sheet">
     <canvas id="world" aria-label="View of your blocks."></canvas>
-    <div class="hud"><span id="count">0 blocks</span><button class="btn small" id="cam-reset">3D view</button></div>
+    <div class="hud"><span id="count">0 blocks</span>
+      <div class="vbar" id="vbar" role="group" aria-label="View and answer check">
+        <button class="btn small" data-view="iso" aria-pressed="true" title="Turn the 3D view with the mouse">3D</button>
+        <button class="btn small" data-view="top" aria-pressed="false" title="Flat top view (x → , z ↓)">Top<span class="mk"></span></button>
+        <button class="btn small" data-view="front" aria-pressed="false" title="Flat front view (x → , y ↑)">Front<span class="mk"></span></button>
+        <button class="btn small" data-view="side" aria-pressed="false" title="Flat side view (z → , y ↑)">Side<span class="mk"></span></button>
+        <button class="btn small" id="chk-btn" aria-pressed="true" title="Lay the goal over your build">Check<span class="mk"></span></button>
+      </div></div>
     <span class="dragtip" id="dragtip">Drag to turn</span>
-  </div>
-  <div class="views" id="views">
-    <figure class="sheet" id="fig-goal" hidden><figcaption><span class="btn small" style="cursor:default">Goal</span><span class="where" id="where-goal">x → &nbsp;y ↑</span></figcaption><canvas id="v-goal" aria-label="Target 2D shape"></canvas></figure>
-    <figure class="sheet" id="fig-top"><figcaption><button class="btn small" data-cam="top">Top</button><span class="where" id="where-top">x → &nbsp;z ↓</span></figcaption><canvas id="v-top" aria-label="Top shadow"></canvas></figure>
-    <figure class="sheet" id="fig-front"><figcaption><button class="btn small" id="btn-front" data-cam="front">Front</button><span class="where" id="where-front">x → &nbsp;y ↑</span></figcaption><canvas id="v-front" aria-label="Front shadow"></canvas></figure>
-    <figure class="sheet" id="fig-side"><figcaption><button class="btn small" data-cam="side">Side</button><span class="where" id="where-side">z → &nbsp;y ↑</span></figcaption><canvas id="v-side" aria-label="Side shadow"></canvas></figure>
     <div class="stamp" id="stamp" hidden>ALL THREE MATCH</div>
   </div>
   <p class="legend" id="legend"></p>
+  <section class="card sheet inspector" id="inspect" aria-label="Cell inspector" aria-live="polite">
+    <div class="ins-top"><h2>Cell inspector</h2><button class="btn small" id="ins-close" hidden>Close</button></div>
+    <p class="muted" id="ins-empty">Click any cell on the grid, drawn or empty. You will see how every rule checks that cell, one step at a time.</p>
+    <label class="ins-depth" id="ins-depthrow" hidden><span id="ins-depth-lab"></span><input type="range" id="ins-depth" step="1"></label>
+    <div id="ins-body" hidden></div>
+  </section>
 </section>
 
 <style>
@@ -178,6 +184,41 @@ summary{font-weight:700;cursor:pointer}
 #fill-out{width:100%;height:120px;font:400 12.5px var(--mono);background:var(--paper);color:var(--ink);border:2px solid var(--ink);margin:8px 0;padding:6px;resize:vertical}
 #export input[type=number],#export select{font:400 14px var(--mono);border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:3px 6px;border-radius:0}
 .muted{color:var(--ink-2);font-size:14px}
+/* cell inspector */
+.ins-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.ins-top h2{margin:0}
+.ins-cell{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 2px}
+.ins-cell b{font:700 22px var(--mono)}
+.ins-vals{font:700 14px var(--mono);color:var(--ink-2)}
+.ins-state{font:700 13px var(--mono);padding:2px 8px;border:2px solid var(--ink);text-transform:uppercase}
+.ins-state.on{background:var(--ok);border-color:var(--ok);color:var(--sheet)}
+.ins-rule{border:2px solid var(--ink);background:var(--paper);padding:8px 10px;margin:10px 0}
+.ins-rule-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:4px}
+.ins-rule-h .kind{font:700 12px var(--mono);border:2px solid var(--ink);padding:1px 6px;background:var(--sheet)}
+.ins-rule-h .kind.carve{background:var(--ink);color:var(--sheet)}
+.ins-rule-h code{overflow-wrap:anywhere}
+.sw{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);vertical-align:-2px}
+.ins-node{border-left:4px solid var(--ok);padding:2px 0 2px 10px;margin:6px 0}
+.ins-node.no{border-left-color:var(--bad)}
+.ins-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.ins-head code{overflow-wrap:anywhere}
+.ins-steps{list-style:none;margin:4px 0;padding:0;display:grid;gap:4px}
+.ins-steps li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;font-size:14.5px;line-height:1.35}
+.ins-steps li>span:last-child{font-family:var(--mono);font-size:13.5px;overflow-wrap:anywhere}
+.lab{font:700 11px var(--mono);color:var(--ink-2);text-transform:uppercase;letter-spacing:.03em;padding-top:2px}
+.ins-sum{margin:4px 0 0;font-size:14px}
+.ins-kids{margin-top:4px}
+.ins-fx{margin:6px 0 0;font-size:15px}
+.tf{font:700 12px var(--mono);padding:0 6px;border:1.5px solid;white-space:nowrap}
+.tf.t{color:var(--ok)}.tf.f{color:var(--bad)}
+i.v{font-style:normal;background:var(--hi);color:var(--on-hi);padding:0 3px}
+.ins-end{border:2px solid var(--ink);padding:8px 10px;margin-top:10px}
+.ins-end p{margin:0}
+.ins-goal{margin-top:4px!important;font-size:14.5px}
+.ins-depth{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:6px 0;font:700 14px var(--mono)}
+.ins-depth input{width:100%;accent-color:var(--ink)}
+.ins-keys{margin:6px 0 0;font-size:13px}
+.ins-keys kbd{font:700 12px var(--mono);border:1.5px solid var(--ink-2);padding:0 4px;background:var(--sheet)}
 </style>
 <section class="book" aria-label="Rule book">
   <div class="card sheet" id="brief">
@@ -472,7 +513,7 @@ const mk=(src,color=0,carve=false)=>({src,color,carve});
 const LEVELS_2D=[
  {id:'2d-wall',tag:'Inequality',name:'Half-Plane Wall',story:'In 2D, x goes left-to-right (−8 to 8) and y goes bottom-to-top (−8 to 8). Push the wall right so it starts at x = 3.',
   start:[mk('x >= 0',3)],target:[mk('x >= 3')],
-  hints:['Point at the grid or Goal view to read the left edge of the yellow region.','Replace 0 with 3 in the inequality.','<code>x &gt;= 3</code>']},
+  hints:['Turn on Check and read the left edge of the yellow and green-outlined cells.','Replace 0 with 3 in the inequality.','<code>x &gt;= 3</code>']},
  {id:'2d-strip',tag:'Chained Bounds',name:'Vertical Strip',story:'Use one chained inequality to trap x between two numbers and paint a vertical stripe.',
   start:[mk('x >= 1',3)],target:[mk('1 <= x <= 5')],
   hints:['The stripe starts at x = 1 and stops at x = 5.','Write both bounds in one chain: <code>1 &lt;= x &lt;= 5</code>.','<code>1 &lt;= x &lt;= 5</code>']},
@@ -481,7 +522,7 @@ const LEVELS_2D=[
   hints:['You already kept the right half (<code>x &gt;= 0</code>). Now keep the top half too.','Join <code>y &gt;= 0</code> onto the rule with <code>and</code>.','<code>x &gt;= 0 and y &gt;= 0</code>']},
  {id:'2d-box',tag:'2D Box',name:'The Window',story:'Trap both x and y between two numbers to frame a neat rectangle.',
   start:[mk('-3 <= x <= 3',1)],target:[mk('-3 <= x <= 3 and -2 <= y <= 4')],
-  hints:['Read the bottom and top limits for y on the Goal view.','Chain y between −2 and 4, then join with <code>and</code>.','<code>-3 &lt;= x &lt;= 3 and -2 &lt;= y &lt;= 4</code>']},
+  hints:['Turn on Check and read the bottom and top y of the goal cells (yellow or green outline).','Chain y between −2 and 4, then join with <code>and</code>.','<code>-3 &lt;= x &lt;= 3 and -2 &lt;= y &lt;= 4</code>']},
  {id:'2d-flat',tag:'Constant Line',name:'Flat Horizon',story:'An equals sign draws a thin line. Lift this horizontal line up to y = 3.',
   start:[mk('y = 0',4)],target:[mk('y = 3')],
   hints:['Every point on a horizontal line shares the same y value.','Change 0 to 3.','<code>y = 3</code>']},
@@ -596,11 +637,113 @@ const PRESETS=[
  {name:'Blank',a:5,b:3,ls:[mk('',0)]}
 ];
 
+/* @explain  step-by-step explanation of one cell (pure functions, no DOM; tools/test-explain.js loads this section) */
+const OPS_SHOW={'<=':'≤','>=':'≥','!=':'≠','<':'&lt;','>':'&gt;','=':'='};
+const OPS_WORD={'<':'less than','<=':'less than or equal to','>':'greater than','>=':'greater than or equal to','=':'equal to','!=':'not equal to'};
+const fmtN=v=>{if(Number.isNaN(v))return'not a number';if(!isFinite(v))return v>0?'∞':'-∞';const r=Math.round(v*1e4)/1e4;return String(r===0?0:r)};
+const isLeaf=n=>n.t==='num'||(n.t==='var'&&n.k==='pi');
+const calc=n=>evalAST(n)({});
+function subst(n,env){
+  switch(n.t){
+    case 'num':return n;
+    case 'var':return n.k==='pi'?n:{t:'num',v:env[n.k],from:n.k};
+    case 'unary':return{...n,a:subst(n.a,env)};
+    case 'bin':return{...n,l:subst(n.l,env),r:subst(n.r,env)};
+    case 'call':return{...n,args:n.args.map(a=>subst(a,env))};
+  }
+}
+function fold(n){ // evaluate every node whose children are all numbers (innermost first)
+  if(isLeaf(n))return n;
+  const kids=n.t==='unary'?[n.a]:n.t==='bin'?[n.l,n.r]:n.args;
+  if(kids.every(isLeaf))return{t:'num',v:calc(n)};
+  if(n.t==='unary')return{...n,a:fold(n.a)};
+  if(n.t==='bin')return{...n,l:fold(n.l),r:fold(n.r)};
+  return{...n,args:n.args.map(fold)};
+}
+function showN(n,top){ // numeric AST → HTML; numbers that came from x, y, a, b are highlighted
+  const par=(c,cond)=>cond?'('+showN(c)+')':showN(c);
+  switch(n.t){
+    case 'num':{const s=fmtN(n.v),h=n.from?`<i class="v" title="${n.from}">${s}</i>`:s;return n.v<0&&!top?'('+h+')':h}
+    case 'var':return'π';
+    case 'unary':return'-'+par(n.a,prec(n.a)<PREC.unary||n.a.t==='unary');
+    case 'call':return n.fn+'('+n.args.map(a=>showN(a,true)).join(', ')+')';
+    case 'bin':{
+      if(n.op==='^')return par(n.l,prec(n.l)<=PREC['^'])+'^'+par(n.r,n.r.t==='bin'||n.r.t==='unary');
+      const mul=n.op==='*'||n.op==='/'||n.op==='%';
+      const lp=prec(n.l)<prec(n)||(mul&&n.l.t==='unary');
+      const rp=(n.op==='-'?prec(n.r)<=PREC['-']:n.op==='*'?prec(n.r)<PREC['*']:mul?prec(n.r)<=PREC['/']:prec(n.r)<prec(n))||(mul&&n.r.t==='unary');
+      return par(n.l,lp)+' '+(n.op==='*'?'·':n.op)+' '+par(n.r,rp)}
+  }
+}
+function sideSteps(n,env){ // ["2·1 - 3", "2 - 3", "-1"]
+  let cur=subst(n,env);const out=[showN(cur,true)];
+  for(let g=0;!isLeaf(cur)&&g<40;g++){cur=fold(cur);const h=showN(cur,true);if(h!==out[out.length-1])out.push(h)}
+  return out;
+}
+const tf=v=>v?'<span class="tf t">✓ true</span>':'<span class="tf f">✗ false</span>';
+function flatLogic(n,op){return n.t==='logic'&&n.op===op?[...flatLogic(n.l,op),...flatLogic(n.r,op)]:[n]}
+function explainNode(n,env,root){ // → {v:boolean, html}
+  const head=v=>`<div class="ins-head">${root?'':`<code>${escH(astToSrc(n))}</code>`}${tf(v)}</div>`;
+  const wrap=(v,inner)=>`<div class="ins-node ${v?'ok':'no'}">${head(v)}${inner}</div>`;
+  if(n.t==='cmp'){
+    const k=n.ops.length,vals=n.args.map(a=>evalAST(a)(env)),sides=n.args.map(a=>sideSteps(a,env));
+    const plug=n.args.map(a=>showN(subst(a,env),true)).reduce((s,h,i)=>s+` ${OPS_SHOW[n.ops[i-1]]} `+h);
+    let rows=`<li><span class="lab">Plug in</span><span>${plug}</span></li>`;
+    sides.forEach((st,i)=>{if(st.length>1){const nm=k===1?(i?'Right side':'Left side'):'Part '+(i+1);rows+=`<li><span class="lab">${nm}</span><span>${st.join(' → ')}</span></li>`}});
+    const oks=n.ops.map((op,i)=>CMP[op](vals[i],vals[i+1]));
+    n.ops.forEach((op,i)=>{
+      const p=vals[i],q=vals[i+1],P=fmtN(p),Q=fmtN(q);let why;
+      if(!isFinite(p)||!isFinite(q))why=`${P} and ${Q}: one side is not an ordinary number, so the comparison fails.`;
+      else{const eq=Math.abs(p-q)<E,rel=eq?'equal to':p<q?'less than':'greater than';
+        const note=eq?(op==='<='||op==='>='?' Equal counts.':op==='<'||op==='>'?' Equal does not count.':''):'';
+        why=`${P} is ${rel} ${Q}. The rule asks for “${OPS_WORD[op]}”.${note}`}
+      rows+=`<li><span class="lab">Compare</span><span>${why} ${tf(oks[i])}</span></li>`});
+    const v=oks.every(Boolean);
+    if(k>1)rows+=`<li><span class="lab">Chain</span><span>Every step must hold: ${oks.map(tf).join(' and ')} → ${tf(v)}</span></li>`;
+    return{v,html:wrap(v,`<ol class="ins-steps">${rows}</ol>`)};
+  }
+  if(n.t==='logic'){
+    const parts=flatLogic(n,n.op).map(c=>explainNode(c,env)),isAnd=n.op==='and';
+    const v=isAnd?parts.every(p=>p.v):parts.some(p=>p.v);
+    const rule=isAnd?'All parts must be true.':'One true part is enough.';
+    return{v,html:wrap(v,`<div class="ins-kids">${parts.map(p=>p.html).join('')}</div><p class="ins-sum">${rule} ${parts.map(p=>tf(p.v)).join(` <b>${n.op}</b> `)} → ${tf(v)}</p>`)};
+  }
+  if(n.t==='not'){
+    const c=explainNode(n.a,env),v=!c.v;
+    return{v,html:wrap(v,`<div class="ins-kids">${c.html}</div><p class="ins-sum">not flips it: <b>not</b> ${tf(c.v)} → ${tf(v)}</p>`)};
+  }
+  throw new Error('unexpected node '+n.t);
+}
+function explainCell(layers,x,y,a,b,z){ // layers must already be prep()'d; z===undefined means 2D
+  const env={x,y,z:z||0,a,b};let cur=0,by=-1,used={};
+  layers.forEach(L=>{if(L.c)Object.assign(used,L.c.used)});
+  const cards=layers.map((L,i)=>{
+    const kind=L.carve?'carve':'add',sw=L.carve?'':`<i class="sw" style="background:${PAL[L.color]}"></i>`;
+    const top=`<div class="ins-rule-h"><span class="kind${L.carve?' carve':''}">${i+1} · ${kind}</span>${sw}<code>${escH(L.src.trim()||'(empty)')}</code></div>`;
+    if(!L.c)return{v:null,html:`<div class="ins-rule">${top}<p class="ins-fx">${L.err?'This rule has an error, so it is skipped.':'This rule is empty, so it does nothing.'}</p></div>`};
+    const e=explainNode(L.c.ast,env,true);
+    const fx=e.v?(L.carve?'<b>Deletes</b> this cell.':`<b>Paints</b> this cell ${sw}.`):'Does nothing here.';
+    if(e.v){cur=L.carve?0:L.color+1;by=i}
+    return{v:e.v,html:`<div class="ins-rule">${top}${e.html}<p class="ins-fx">→ ${fx}</p></div>`};
+  });
+  let end;
+  if(cur>0)end=`Block drawn. Rule ${by+1} was the last one to touch it.`;
+  else if(by>=0)end=`Empty. Rule ${by+1} (carve) deleted it.`;
+  else if(layers.some(L=>L.c))end='Empty. No add rule is true here.';
+  else end='Empty. There is no working rule yet.';
+  const vals=[`x = ${x}`,`y = ${y}`];if(z!==undefined)vals.push(`z = ${z}`);if(used.a)vals.push('a = '+env.a);if(used.b)vals.push('b = '+env.b);
+  return{cur,by,end,vals,html:cards.map(c=>c.html).join('')};
+}
+/* @explain-end */
+
 /* ---------- state ---------- */
 const KEY='blockspell.v1';
-let state={mode:'2d',level:0,level2d:0,work:{},free:null,a:5,b:3,solved:{},hints:{},streak:0,bestStreak:0};
+let state={check:true,mode:'2d',level:0,level2d:0,work:{},free:null,a:5,b:3,solved:{},hints:{},streak:0,bestStreak:0};
+let pick=null,viewMode='iso',dragMoved=false,lastHit=null;
 let layers=[],vox=new Uint8Array(N*N*N),mine=shadows(vox),chaos=null,lastInput=null,saveT=0;
 const is2D=()=>state.mode==='2d';
+const isFlat=()=>!is2D()&&viewMode!=='iso';
+const overlayOn=()=>state.mode!=='free'&&state.check&&(is2D()||isFlat());
 const activeLevels=()=>is2D()?LEVELS_2D:LEVELS;
 const lvlKey=()=>is2D()?'level2d':'level';
 const curLevel=()=>activeLevels()[state[lvlKey()]];
@@ -625,11 +768,13 @@ const rise={y:99,t0:0};
 function mix(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
   if(f>1){const u=f-1;r+=(255-r)*u;g+=(255-g)*u;b+=(255-b)*u}else{r*=f;g*=f;b*=f}return`rgb(${r|0},${g|0},${b|0})`}
 const FS=PAL.map(c=>Array.from({length:N},(_,j)=>{const hgt=.84+.16*j/(N-1);return[mix(c,hgt*1.16),mix(c,hgt),mix(c,hgt*.78)]}));
+function isoBasis(w,h){
+  const c=Math.cos(cam.yaw),s=Math.sin(cam.yaw),sp=Math.sin(cam.pitch),cp=Math.cos(cam.pitch),S=Math.min(w/25,h/27.5);
+  return{c,s,sp,cp,S,exx:c*S,exy:s*sp*S,ezx:-s*S,ezy:c*sp*S,eyy:-cp*S,ox:w/2,oy:h/2+8.5*cp*S};
+}
 function render3d(){
   const{g,w,h}=W;if(!w)return;g.setTransform(W.dpr,0,0,W.dpr,0,0);g.clearRect(0,0,w,h);
-  const c=Math.cos(cam.yaw),s=Math.sin(cam.yaw),sp=Math.sin(cam.pitch),cp=Math.cos(cam.pitch);
-  const S=Math.min(w/25,h/27.5);
-  const exx=c*S,exy=s*sp*S,ezx=-s*S,ezy=c*sp*S,eyy=-cp*S,ox=w/2,oy=h/2+8.5*cp*S;
+  const{c,s,sp,cp,S,exx,exy,ezx,ezy,eyy,ox,oy}=isoBasis(w,h);
   const PX=(x,z)=>ox+x*exx+z*ezx,PY=(x,y,z)=>oy+x*exy+y*eyy+z*ezy;
   const sx=s>=0?1:-1,sz=c>=0?1:-1;
   // floor
@@ -656,15 +801,20 @@ function render3d(){
         if(dZ){const nk=k+sz;if(nk<0||nk>=N||!vox[(j*N+nk)*N+i]){const px=bx+(sz>0?ezx:0),py=by+(sz>0?ezy:0);quad(px,py,px+exx,py+exy,px+exx,py+exy+eyy,px,py+eyy,st[2])}}
         if(dT&&(j===N-1||j===maxJ||!vox[((j+1)*N+k)*N+i])){const py=by+eyy;quad(bx,py,bx+exx,py+exy,bx+exx+ezx,py+exy+ezy,bx+ezx,py+ezy,st[0])}
       }}}
+  // selected cell: outline of its cube, drawn on top so a hidden cell is still easy to find
+  if(pick&&!is2D()){const hull=cubeHull(pick.x,pick.y,pick.z,{exx,exy,ezx,ezy,eyy,ox,oy});
+    g.beginPath();hull.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();
+    g.globalAlpha=.28;g.fillStyle=T.hi;g.fill();g.globalAlpha=1;g.lineJoin='round';g.lineWidth=4;g.strokeStyle=T.ink;g.stroke();g.lineWidth=1.8;g.strokeStyle=T.hi;g.stroke()}
   // axis names on top
   g.fillStyle=T.ink;g.font=`700 13px ${T.mono}`;
   const lab=(txt,x,z)=>{const px=PX(x,z),py=PY(x,0,z);const tw=g.measureText(txt).width+8;g.fillStyle=T.sheet;g.fillRect(px-tw/2,py-9,tw,18);g.fillStyle=T.ink;g.fillText(txt,px,py+1)};
   lab('x 8',9.6,0);lab('x −8',-9.6,0);lab('z 8',0,9.6);lab('z −8',0,-9.6);
 }
 
+const topPad=()=>Math.max(54,(document.querySelector('.hud')?.offsetHeight||30)+24); // room for the HUD buttons above the grid
 function render2d(){
   const{g,w,h}=W;if(!w)return;g.setTransform(W.dpr,0,0,W.dpr,0,0);g.clearRect(0,0,w,h);
-  const mX=34,mY=28,gw=Math.max(68,Math.min(w-mX*2,h-mY*2)),cell=gw/N,x0=(w-gw)/2,y0=(h-gw)/2;
+  const mX=34,mT=topPad(),mB=38,gw=Math.max(68,Math.min(w-mX*2,h-mT-mB)),cell=gw/N,x0=(w-gw)/2,y0=mT+(h-mT-mB-gw)/2;
   W.grid2d={x0,y0,cell,gw};
   g.fillStyle=T.paper;g.fillRect(x0,y0,gw,gw);
   const at=q=>Math.round(q*cell),maxJ=Math.min(N-1,Math.floor(rise.y));
@@ -682,6 +832,14 @@ function render2d(){
   g.moveTo(x0+8.5*cell,y0);g.lineTo(x0+8.5*cell,y0+gw);
   g.moveTo(x0,y0+8.5*cell);g.lineTo(x0+gw,y0+8.5*cell);g.stroke();
   g.strokeStyle=T.ink;g.lineWidth=2;g.strokeRect(x0,y0,gw,gw);
+  if(overlayOn()){const tg=curLevel().t.front;
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const want=tg[j*N+i],have=mine.front[j*N+i];if(!want&&!have)continue;
+      const r=N-1-j,px=x0+at(i),py=y0+at(r),cw=at(i+1)-at(i),ch=at(r+1)-at(r);
+      if(want&&have){g.lineWidth=4;g.strokeStyle=T.sheet;g.strokeRect(px+3,py+3,cw-6,ch-6);g.lineWidth=2;g.strokeStyle=T.ok;g.strokeRect(px+3,py+3,cw-6,ch-6)}
+      else if(want){g.globalAlpha=.92;g.fillStyle=T.hi;g.fillRect(px,py,cw,ch);g.globalAlpha=1;g.lineWidth=1.5;g.strokeStyle=T.ink;g.strokeRect(px+2.5,py+2.5,cw-5,ch-5)}
+      else{g.globalAlpha=.5;g.fillStyle=T.bad;g.fillRect(px,py,cw,ch);g.globalAlpha=1;g.strokeStyle=T.sheet;g.lineWidth=Math.max(2,cell/5);g.beginPath();g.moveTo(px+2,py+ch-2);g.lineTo(px+cw-2,py+2);g.stroke();g.strokeStyle=T.bad;g.lineWidth=Math.max(1,cell/9);g.beginPath();g.moveTo(px+2,py+ch-2);g.lineTo(px+cw-2,py+2);g.stroke()}}}
+  if(pick){const qi=pick.x+H,ri=N-1-(pick.y+H),px=x0+at(qi),py=y0+at(ri),cw=at(qi+1)-at(qi),ch=at(ri+1)-at(ri);
+    g.lineWidth=4;g.strokeStyle=T.ink;g.strokeRect(px+1,py+1,cw-2,ch-2);g.lineWidth=1.5;g.strokeStyle=T.hi;g.strokeRect(px+1,py+1,cw-2,ch-2)}
   g.fillStyle=T['ink-2'];g.font=`700 11px ${T.mono}`;g.textBaseline='top';g.textAlign='center';
   for(const[q,txt]of[[0,'−8'],[4,'−4'],[8,'0'],[12,'4'],[16,'8']])g.fillText(txt,x0+(q+.5)*cell,y0+gw+5);
   g.textAlign='right';g.textBaseline='middle';
@@ -690,69 +848,156 @@ function render2d(){
   g.textAlign='center';g.textBaseline='bottom';g.fillText('y',x0+8.5*cell,y0-5);
 }
 
-/* ---------- shadows ---------- */
-const VIEWS=[{k:'goal',cv:$('v-goal'),fig:$('fig-goal'),where:$('where-goal'),h:'x',v:'y',rest:'x →  y ↑'},
-             {k:'top',cv:$('v-top'),fig:$('fig-top'),where:$('where-top'),h:'x',v:'z',rest:'x →  z ↓'},
-             {k:'front',cv:$('v-front'),fig:$('fig-front'),where:$('where-front'),h:'x',v:'y',rest:'x →  y ↑'},
-             {k:'side',cv:$('v-side'),fig:$('fig-side'),where:$('where-side'),h:'z',v:'y',rest:'z →  y ↑'}];
-function geom(cv){const w=Math.round(cv.getBoundingClientRect().width);const m=18,gw=Math.max(34,w-m-2);return{w,cell:gw/N,gw,x0:m,y0:6}}
-function drawView(V){
-  if(V.fig.hidden)return;
-  const cv=V.cv,G=geom(cv);if(!G.w)return;const dpr=window.devicePixelRatio||1;
-  if(cv.width!==Math.round(G.w*dpr)){cv.width=Math.round(G.w*dpr);cv.height=Math.round(G.w*dpr)}
-  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,G.w,G.w);
-  const is2d=is2D(),{cell,gw,x0,y0}=G;
-  const tg=state.mode==='free'?null:curLevel().t[V.k==='goal'?'front':V.k];
-  const me=V.k==='goal'?tg:mine[V.k];
+/* ---------- cell inspector ---------- */
+const cellIdx2=(x,y)=>((y+H)*N+H)*N+(x+H), cellIdx3=(x,y,z)=>(y*N+(z+H))*N+(x+H);
+const inBox=(x,y,z)=>is2D()?x>=-H&&x<=H&&y>=-H&&y<=H:x>=-H&&x<=H&&z>=-H&&z<=H&&y>=0&&y<=N-1;
+function setPick(x,y,z,extra){if(!inBox(x,y,z||0))return;pick=Object.assign({x,y,z:is2D()?undefined:z},extra);renderInspector();draw()}
+function clearPick(){if(!pick)return;pick=null;lastHit=null;renderInspector();draw()}
+/* projected hexagon of one cube (convex hull of its 8 corners) */
+function cubeHull(x,y,z,B){
+  const pts=[];for(const dx of[-.5,.5])for(const dy of[0,1])for(const dz of[-.5,.5])pts.push([B.ox+(x+dx)*B.exx+(z+dz)*B.ezx,B.oy+(x+dx)*B.exy+(y+dy)*B.eyy+(z+dz)*B.ezy]);
+  pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]),lo=[],up=[];
+  for(const q of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+  for(const q of pts.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
+  return lo.slice(0,-1).concat(up.slice(0,-1));
+}
+/* click in the 3D view: every block under the pointer, nearest first. Clicking the same spot again goes one block deeper. */
+function pickIso(px,py){
+  const B=isoBasis(W.w,W.h),hits=[],dir=[B.s*B.cp,B.sp,B.c*B.cp],R=B.S*1.8;
+  for(let j=0;j<N;j++)for(let k=0;k<N;k++)for(let i=0;i<N;i++){
+    if(!vox[(j*N+k)*N+i])continue;const x=i-H,z=k-H;
+    const cx=B.ox+x*B.exx+z*B.ezx,cy=B.oy+x*B.exy+(j+.5)*B.eyy+z*B.ezy;if(Math.abs(px-cx)>R||Math.abs(py-cy)>R)continue;
+    const hull=cubeHull(x,j,z,B);let inside=true;
+    for(let m=0;m<hull.length;m++){const p=hull[m],q=hull[(m+1)%hull.length];if((q[0]-p[0])*(py-p[1])-(q[1]-p[1])*(px-p[0])<0){inside=false;break}}
+    if(inside)hits.push({x,y:j,z,d:x*dir[0]+(j+.5)*dir[1]+z*dir[2]});
+  }
+  hits.sort((p,q)=>q.d-p.d);
+  if(hits.length){
+    const same=lastHit&&Math.hypot(px-lastHit.px,py-lastHit.py)<5&&lastHit.n===hits.length;
+    const idx=same?(lastHit.idx+1)%hits.length:0;lastHit={px,py,n:hits.length,idx};
+    const h=hits[idx];setPick(h.x,h.y,h.z,{layer:idx+1,of:hits.length});return}
+  lastHit=null;
+  if(Math.abs(B.sp)<.05)return; // looking straight from the side: there is no floor to hit
+  const dx=px-B.ox,dy=py-B.oy,det=B.exx*B.ezy-B.ezx*B.exy;
+  setPick(Math.round((B.ezy*dx-B.ezx*dy)/det),0,Math.round((B.exx*dy-B.exy*dx)/det),{floor:true});
+}
+const DEPTH={top:{k:'y',lo:0,hi:N-1,name:'Height y'},front:{k:'z',lo:-H,hi:H,name:'Depth z'},side:{k:'x',lo:-H,hi:H,name:'Depth x'}};
+function renderInspector(){
+  const d2=is2D(),body=$('ins-body'),dp=DEPTH[viewMode];
+  $('ins-empty').hidden=!!pick;body.hidden=!pick;$('ins-close').hidden=!pick;
+  $('ins-empty').innerHTML=d2?'Click any cell on the grid, drawn or empty. You will see how every rule checks that cell, one step at a time.'
+    :'Click a block in the 3D view. Click the same spot again to look through it to the block behind. Or switch to Top, Front or Side and click a cell there, then use the slider to move through the slices. <span class="ins-keys">Keys on the grid: <kbd>A</kbd><kbd>D</kbd> = x, <kbd>W</kbd><kbd>S</kbd> = z, <kbd>Space</kbd><kbd>Shift</kbd> = y.</span>';
+  const row=$('ins-depthrow');row.hidden=d2||!isFlat()||!pick;
+  if(!row.hidden){const inp=$('ins-depth');inp.min=dp.lo;inp.max=dp.hi;inp.value=pick[dp.k];$('ins-depth-lab').textContent=`${dp.name} = ${pick[dp.k]}`}
+  if(!pick)return;
+  const{x,y,z}=pick,r=explainCell(layers,x,y,state.a,state.b,d2?undefined:z),actual=vox[d2?cellIdx2(x,y):cellIdx3(x,y,z)];
+  if(r.cur!==actual)console.warn('inspector disagrees with the world at',x,y,z,r.cur,actual);
+  const L=state.mode!=='free'?curLevel():null,t=L&&L.t?L.t:null;let goal='';
+  if(t&&d2){const w=t.front[(y+H)*N+(x+H)]>0,mineOn=actual>0;
+    goal=`<p class="ins-goal"><b>Goal</b> ${w?'fills':'leaves empty'} this cell. ${mineOn===w?'You match it ✓':mineOn?'Yours has a block it should not have ✗':'Yours is missing a block here ✗'}</p>`}
+  else if(t){const sh=[['Top',(z+H)*N+(x+H),'top'],['Front',y*N+(x+H),'front'],['Side',y*N+(z+H),'side']].map(([nm,n,k])=>{const w=t[k][n]>0,m=mine[k][n]>0;
+      return`<li><b>${nm}</b> shadow here: goal ${w?'filled':'empty'}, yours ${m?'filled':'empty'} ${w===m?'✓':'✗'}</li>`}).join('');
+    goal=`<p class="ins-goal">This spot sits in three shadows. The goal wants:</p><ul class="sheetlist">${sh}</ul>`}
+  const where=d2?`(${x}, ${y})`:`(${x}, ${y}, ${z})`;
+  const note=pick.of?`<span class="muted">block ${pick.layer} of ${pick.of} along this line of sight${pick.of>1?'. Click again to go deeper.':''}</span>`:pick.floor?'<span class="muted">empty floor cell</span>':'';
+  body.innerHTML=`<div class="ins-cell"><b>${where}</b><span class="ins-vals">${r.vals.join(' · ')}</span><span class="ins-state${r.cur?' on':''}">${r.cur?'block':'empty'}</span>${note}</div>`
+    +r.html+`<div class="ins-end"><p><b>${r.end}</b></p>${goal}</div>`;
+}
+$('ins-close').addEventListener('click',clearPick);
+$('ins-depth').addEventListener('input',e=>{if(!pick||!isFlat())return;const dp=DEPTH[viewMode];setPick(...['x','y','z'].map(k=>k===dp.k?+e.target.value:pick[k]))});
+{const cv=W.cv;
+ cv.addEventListener('click',e=>{
+   if(is2D()){const c=gridCell(e);if(c)setPick(c.q-H,N-1-c.rr-H);return}
+   if(isFlat()){const c=gridCell(e);if(!c)return;const p=pick||{x:0,y:0,z:0};
+     if(viewMode==='top')setPick(c.q-H,p.y,c.rr-H);else if(viewMode==='front')setPick(c.q-H,N-1-c.rr,p.z);else setPick(p.x,N-1-c.rr,c.q-H);return}
+   if(dragMoved)return;const r=cv.getBoundingClientRect();pickIso(e.clientX-r.left,e.clientY-r.top)});
+ cv.addEventListener('keydown',e=>{
+   if(e.key==='Escape'){clearPick();return}
+   const k=e.key.length===1?e.key.toLowerCase():e.key;let d=null; // [dx,dy,dz]
+   if(is2D())d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1],a:[-1,0],d:[1,0],w:[0,1],s:[0,-1]}[k];
+   else{d={a:[-1,0,0],d:[1,0,0],w:[0,0,-1],s:[0,0,1],' ':[0,1,0],Shift:[0,-1,0]}[k];
+     if(!d){const arrows={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[k];
+       if(arrows!==undefined){const horiz=k==='ArrowLeft'||k==='ArrowRight';
+         d=viewMode==='front'?(horiz?[arrows,0,0]:[0,-arrows,0]):viewMode==='side'?(horiz?[0,0,arrows]:[0,-arrows,0]):(horiz?[arrows,0,0]:[0,0,arrows])}}}
+   if(!d)return;e.preventDefault();
+   if(!pick){setPick(0,is2D()?0:0,is2D()?undefined:0);return}
+   setPick(pick.x+d[0],pick.y+d[1],is2D()?undefined:pick.z+d[2])})}
+
+/* ---------- flat orthographic views (top / front / side) ---------- */
+function renderFlat(k){
+  const{g,w,h}=W;if(!w)return;g.setTransform(W.dpr,0,0,W.dpr,0,0);g.clearRect(0,0,w,h);
+  const mX=38,mT=topPad(),mB=38,gw=Math.max(68,Math.min(w-mX*2,h-mT-mB)),cell=gw/N,x0=(w-gw)/2,y0=mT+(h-mT-mB-gw)/2;
+  W.grid2d={x0,y0,cell,gw};
+  const ov=overlayOn(),me=mine[k],tg=ov?curLevel().t[k]:null,at=q=>Math.round(q*cell);
   g.fillStyle=T.paper;g.fillRect(x0,y0,gw,gw);
-  const at=q=>Math.round(q*cell);
   for(let r=0;r<N;r++)for(let q=0;q<N;q++){
-    const n=(V.k==='top'?r:N-1-r)*N+q,m=me[n],t=tg?tg[n]:0;if(!m&&!t)continue;
+    const n=(k==='top'?r:N-1-r)*N+q,m=me[n],t=tg?tg[n]:0;if(!m&&!t)continue;
     const px=x0+at(q),py=y0+at(r),cw=at(q+1)-at(q),ch=at(r+1)-at(r);
     if(m&&(t||!tg)){g.fillStyle=T.ink;g.fillRect(px,py,cw,ch)}
     else if(t){g.fillStyle=T.hi;g.fillRect(px,py,cw,ch)}
-    else{g.fillStyle=T.bad;g.fillRect(px,py,cw,ch);g.strokeStyle=T.sheet;g.lineWidth=Math.max(1,cell/6);g.beginPath();g.moveTo(px+1,py+ch-1);g.lineTo(px+cw-1,py+1);g.stroke()}
+    else{g.fillStyle=T.bad;g.fillRect(px,py,cw,ch);g.strokeStyle=T.sheet;g.lineWidth=Math.max(1.5,cell/6);g.beginPath();g.moveTo(px+2,py+ch-2);g.lineTo(px+cw-2,py+2);g.stroke()}
   }
+  if(pick){ // the slice through the selected cell: the real blocks that sit in it
+    for(let r=0;r<N;r++)for(let q=0;q<N;q++){
+      const v=k==='top'?vox[(pick.y*N+r)*N+q]:k==='front'?vox[((N-1-r)*N+pick.z+H)*N+q]:vox[((N-1-r)*N+q)*N+pick.x+H];if(!v)continue;
+      const px=x0+at(q),py=y0+at(r),cw=at(q+1)-at(q),ch=at(r+1)-at(r);
+      g.fillStyle=PAL[v-1];g.fillRect(px+3,py+3,cw-6,ch-6);g.lineWidth=1.5;g.strokeStyle=T.sheet;g.strokeRect(px+3,py+3,cw-6,ch-6)}}
   g.beginPath();for(let q=1;q<N;q++){g.moveTo(x0+at(q)+.5,y0);g.lineTo(x0+at(q)+.5,y0+gw);g.moveTo(x0,y0+at(q)+.5);g.lineTo(x0+gw,y0+at(q)+.5)}
-  g.strokeStyle=T.grid;g.lineWidth=1;g.globalAlpha=.7;g.stroke();g.globalAlpha=1;
-  g.strokeStyle=T['ink-2'];g.lineWidth=1;g.beginPath();g.moveTo(x0+8.5*cell,y0);g.lineTo(x0+8.5*cell,y0+gw);
-  if(V.k==='top'||is2d){g.moveTo(x0,y0+8.5*cell);g.lineTo(x0+gw,y0+8.5*cell)}g.stroke();
-  g.strokeStyle=T.ink;g.lineWidth=1.5;g.strokeRect(x0,y0,gw,gw);
-  g.fillStyle=T['ink-2'];g.font=`400 10px ${T.mono}`;g.textBaseline='top';g.textAlign='center';
-  for(const[q,txt]of[[0,'−8'],[8,'0'],[16,'8']])g.fillText(txt,x0+(q+.5)*cell,y0+gw+3);
+  g.strokeStyle=T.grid;g.lineWidth=1;g.globalAlpha=.75;g.stroke();g.globalAlpha=1;
+  g.strokeStyle=T['ink-2'];g.lineWidth=2;g.beginPath();g.moveTo(x0+8.5*cell,y0);g.lineTo(x0+8.5*cell,y0+gw);
+  if(k==='top'){g.moveTo(x0,y0+8.5*cell);g.lineTo(x0+gw,y0+8.5*cell)}g.stroke();
+  g.strokeStyle=T.ink;g.lineWidth=2;g.strokeRect(x0,y0,gw,gw);
+  if(pick){const qi=k==='side'?pick.z+H:pick.x+H,ri=k==='top'?pick.z+H:N-1-pick.y,px=x0+at(qi),py=y0+at(ri),cw=at(qi+1)-at(qi),ch=at(ri+1)-at(ri);
+    g.lineWidth=4;g.strokeStyle=T.ink;g.strokeRect(px+1,py+1,cw-2,ch-2);g.lineWidth=1.5;g.strokeStyle=T.hi;g.strokeRect(px+1,py+1,cw-2,ch-2)}
+  g.fillStyle=T['ink-2'];g.font=`700 11px ${T.mono}`;g.textBaseline='top';g.textAlign='center';
+  for(const[q,txt]of[[0,'−8'],[4,'−4'],[8,'0'],[12,'4'],[16,'8']])g.fillText(txt,x0+(q+.5)*cell,y0+gw+5);
   g.textAlign='right';g.textBaseline='middle';
-  const vt=V.k==='top'?[[0,'−8'],[8,'0'],[16,'8']]:is2d?[[0,'8'],[8,'0'],[16,'−8']]:[[0,'16'],[8,'8'],[16,'0']];
-  for(const[r,txt]of vt)g.fillText(txt,x0-3,y0+(r+.5)*cell);
+  const rows=k==='top'?[[0,'−8'],[4,'−4'],[8,'0'],[12,'4'],[16,'8']]:[[0,'16'],[4,'12'],[8,'8'],[12,'4'],[16,'0']];
+  for(const[r,txt]of rows)g.fillText(txt,x0-6,y0+(r+.5)*cell);
+  g.fillStyle=T.ink;g.font=`700 13px ${T.mono}`;g.textAlign='left';g.textBaseline='middle';
+  g.fillText(k==='side'?'z':'x',x0+gw+8,k==='top'?y0+8.5*cell:y0+gw-cell/2);
+  g.textAlign='right';g.textBaseline='bottom';g.fillText(k==='top'?'z ↓':'y ↑',x0-6,y0-4);
 }
-function drawViews(){VIEWS.forEach(drawView)}
-VIEWS.forEach(V=>{
-  V.cv.addEventListener('pointermove',e=>{const G=geom(V.cv),r=V.cv.getBoundingClientRect();const q=Math.floor((e.clientX-r.left-G.x0)/G.cell),rr=Math.floor((e.clientY-r.top-G.y0)/G.cell);
-    if(q<0||q>=N||rr<0||rr>=N){V.where.textContent=V.rest;return}
-    const hv=q-H,vv=V.k==='top'?rr-H:(is2D()?N-1-rr-H:N-1-rr);V.where.textContent=`${V.h} ${hv}, ${V.v} ${vv}`});
-  V.cv.addEventListener('pointerleave',()=>{V.where.textContent=V.rest});
-});
+/* grid cell under the pointer, {q,rr} indexes or null (2D and flat views) */
+function gridCell(e){const G=W.grid2d;if(!G)return null;const r=W.cv.getBoundingClientRect();
+  const q=Math.floor((e.clientX-r.left-G.x0)/G.cell),rr=Math.floor((e.clientY-r.top-G.y0)/G.cell);return q<0||q>=N||rr<0||rr>=N?null:{q,rr}}
+function cellText(c){
+  if(is2D())return`x = ${c.q-H}, y = ${N-1-c.rr-H}`;
+  if(viewMode==='top')return`x = ${c.q-H}, z = ${c.rr-H}`;
+  return`${viewMode==='side'?'z':'x'} = ${c.q-H}, y = ${N-1-c.rr}`}
+function tipText(){return is2D()?'Hover to read (x, y). Click a cell to inspect it.':isFlat()?'Hover to read the coordinates. Click a cell to inspect it.':'Drag to turn. Click a block to inspect it.'}
 
 /* ---------- drawing loop ---------- */
 let queued=false;
-const renderWorld=()=>is2D()?render2d():render3d();
-function draw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;renderWorld();drawViews()})}
+const renderWorld=()=>is2D()?render2d():viewMode==='iso'?render3d():renderFlat(viewMode);
+function draw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;renderWorld()})}
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function startRise(){if(calm()){rise.y=99;draw();return}drawViews();rise.t0=performance.now();rise.y=0;
+function startRise(){if(calm()||(!is2D()&&viewMode!=='iso')){rise.y=99;draw();return}rise.t0=performance.now();rise.y=0;
   const step=t=>{rise.y=(t-rise.t0)/26;if(rise.y<N){renderWorld();requestAnimationFrame(step)}else{rise.y=99;draw()}};requestAnimationFrame(step)}
 let camAnim=0;
 function camTo(yaw,pitch){if(is2D())return;cancelAnimationFrame(camAnim);let d=((yaw-cam.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;const y0=cam.yaw,p0=cam.pitch,t0=performance.now();
   if(calm()){cam.yaw=yaw;cam.pitch=pitch;draw();return}
   const step=t=>{let u=Math.min(1,(t-t0)/380);u=u*u*(3-2*u);cam.yaw=y0+d*u;cam.pitch=p0+(pitch-p0)*u;render3d();if(u<1)camAnim=requestAnimationFrame(step)};camAnim=requestAnimationFrame(step)}
-const CAMS={top:[0,Math.PI/2],front:[0,0],side:[-Math.PI/2,0]};
-document.querySelectorAll('[data-cam]').forEach(b=>b.addEventListener('click',()=>camTo(...CAMS[b.dataset.cam])));
-$('cam-reset').addEventListener('click',()=>camTo(HOME.yaw,HOME.pitch));
+/* view switch + answer overlay */
+function applyView(){
+  const d2=is2D(),lv=state.mode!=='free',flat=isFlat();
+  document.querySelectorAll('#vbar [data-view]').forEach(b=>{b.hidden=d2;b.setAttribute('aria-pressed',b.dataset.view===viewMode)});
+  const c=$('chk-btn');c.hidden=!lv;c.setAttribute('aria-pressed',state.check);c.disabled=!d2&&!flat;
+  c.title=c.disabled?'Pick Top, Front or Side to lay the goal over your build':'Lay the goal over your build';
+  W.cv.style.cursor=d2||flat?'crosshair':'grab';
+  $('dragtip').textContent=tipText();
+  renderLegend();renderInspector();
+}
+document.querySelectorAll('#vbar [data-view]').forEach(b=>b.addEventListener('click',()=>{
+  const v=b.dataset.view;if(v==='iso'&&viewMode==='iso'){camTo(HOME.yaw,HOME.pitch);return}
+  viewMode=v;applyView();if(v==='iso')rise.y=99;draw()}));
+$('chk-btn').addEventListener('click',()=>{state.check=!state.check;applyView();draw();save()});
 {let drag=null;const cv=W.cv;
- cv.addEventListener('pointerdown',e=>{if(is2D())return;cancelAnimationFrame(camAnim);drag={x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'};try{cv.setPointerCapture(e.pointerId)}catch(_){}} );
+ cv.addEventListener('pointerdown',e=>{if(is2D()||viewMode!=='iso')return;cancelAnimationFrame(camAnim);drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,touch:e.pointerType==='touch'};dragMoved=false;try{cv.setPointerCapture(e.pointerId)}catch(_){}} );
  cv.addEventListener('pointermove',e=>{
-   if(is2D()){const G=W.grid2d;if(!G)return;const r=cv.getBoundingClientRect();const q=Math.floor((e.clientX-r.left-G.x0)/G.cell),rr=Math.floor((e.clientY-r.top-G.y0)/G.cell);
-     $('dragtip').textContent=(q>=0&&q<N&&rr>=0&&rr<N)?`x = ${q-H}, y = ${N-1-rr-H}`:'Point at the grid to read (x, y)';return}
-   if(!drag)return;cam.yaw-=(e.clientX-drag.x)*.011;if(!drag.touch)cam.pitch=Math.max(0,Math.min(Math.PI/2,cam.pitch+(e.clientY-drag.y)*.008));drag.x=e.clientX;drag.y=e.clientY;draw()});
- cv.addEventListener('pointerleave',()=>{if(is2D())$('dragtip').textContent='Point at the grid to read (x, y)'});
+   if(is2D()||isFlat()){const c=gridCell(e);$('dragtip').textContent=c?cellText(c):tipText();return}
+   if(!drag)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>4)dragMoved=true;cam.yaw-=(e.clientX-drag.x)*.011;if(!drag.touch)cam.pitch=Math.max(0,Math.min(Math.PI/2,cam.pitch+(e.clientY-drag.y)*.008));drag.x=e.clientX;drag.y=e.clientY;draw()});
+ cv.addEventListener('pointerleave',()=>{if(is2D()||isFlat())$('dragtip').textContent=tipText()});
  const end=()=>{drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 function resize(){const r=W.cv.getBoundingClientRect();W.dpr=window.devicePixelRatio||1;W.w=Math.round(r.width);W.h=Math.round(r.height);W.cv.width=Math.round(W.w*W.dpr);W.cv.height=Math.round(W.h*W.dpr);layers.forEach(L=>L.inp&&!L.inp.hidden&&grow(L.inp));draw()}
 new ResizeObserver(resize).observe(W.cv);
@@ -1239,21 +1484,28 @@ function recompute(anim){
     renderTex(L);
     L.msg.textContent=L.err||(L.incomplete?'Fill in the empty block slots.':L.c?(L.carve?`${L.hit} spots obey this. Blocks there get deleted.`:`${L.hit} spots obey this.`):'');});
   $('count').textContent=mine.count+(mine.count===1?' block':' blocks');
-  grade();renderExport();if(anim)startRise();else draw();save();
+  renderInspector();grade();renderExport();if(anim)startRise();else draw();save();
+}
+function renderLegend(){
+  const lv=state.mode!=='free',sq=(bg,bd)=>`<i style="background:${bg};${bd?`border-color:${bd}`:''}"></i>`;
+  let h;
+  if(!lv)h='<span>Shadows of your build. Use Top, Front and Side to look from there.</span>';
+  else if(overlayOn())h=is2D()?`<span>${sq('transparent','var(--ok)')}matches the goal</span><span>${sq('var(--hi)')}still missing</span><span>${sq('var(--bad)')}should not be there</span>`
+    :`<span>${sq('var(--ink)')}matched</span><span>${sq('var(--hi)')}still missing</span><span>${sq('var(--bad)')}should not be there</span>`;
+  else if(is2D()||isFlat())h='<span>Check is off. Turn it on to lay the goal over your build.</span>';
+  else h='<span>Pick Top, Front or Side to check a shadow. A ✓ or ✗ on each button says whether it already matches.</span>';
+  $('legend').innerHTML=h;
 }
 function grade(){
   const d2=is2D(),lv=state.mode!=='free';
-  $('legend').innerHTML=lv?'<span><i style="background:var(--ink)"></i>matched</span><span><i style="background:var(--hi)"></i>still missing</span><span><i style="background:var(--bad)"></i>should not be there</span>':'<span>Shadows of your build from the top, the front and the side. Click a name to look from there.</span>';
-  if(!lv){VIEWS.forEach(V=>V.fig.classList.remove('ok'));$('stamp').hidden=true;return}
+  renderLegend();
+  const chk=$('chk-btn'),vb=k=>document.querySelector(`#vbar [data-view="${k}"]`),setMk=(btn,v)=>{const m=btn.querySelector('.mk');m.textContent=v===null?'':v?'✓':'✗';m.className='mk '+(v?'ok':v===false?'no':'')};
+  if(!lv){['top','front','side'].forEach(k=>setMk(vb(k),null));setMk(chk,null);$('stamp').hidden=true;return}
   const list=activeLevels(),idx=state[lvlKey()],L=list[idx],t=L.t;
   let all=true;
-  if(d2){
-    all=same(mine.front,t.front);
-    $('fig-front').classList.toggle('ok',all);
-    $('fig-goal').classList.remove('ok');
-  }else{
-    VIEWS.filter(V=>V.k!=='goal').forEach(V=>{const ok=same(mine[V.k],t[V.k]);V.fig.classList.toggle('ok',ok);all=all&&ok});
-  }
+  if(d2){all=same(mine.front,t.front)}
+  else{['top','front','side'].forEach(k=>{const ok=same(mine[k],t[k]);setMk(vb(k),ok);all=all&&ok})}
+  setMk(chk,all);
   const was=!$('stamp').hidden;$('stamp').textContent=d2?'EXACT MATCH':'ALL THREE MATCH';$('stamp').hidden=!all;
   const res=$('result');
   if(all){const prev=state.solved[L.id];const best=prev?Math.min(prev,mine.count):mine.count;state.solved[L.id]=best;
@@ -1288,24 +1540,20 @@ function renderBrief(){
 }
 $('hint-btn').addEventListener('click',()=>{const L=curLevel();state.hints[L.id]=Math.min(L.hints.length,(state.hints[L.id]||0)+1);renderBrief();save()});
 $('reset-btn').addEventListener('click',()=>{const L=curLevel();delete state.work[L.id];layers=clone(L.start);selTarget=null;renderRules();recompute(true)});
-function goLevel(i){plain();state[lvlKey()]=i;selTarget=null;loadLayers();renderLevels();renderBrief();renderRules();recompute(true);$('brief').scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}
+function goLevel(i){plain();state[lvlKey()]=i;selTarget=null;pick=null;loadLayers();renderLevels();renderBrief();renderRules();recompute(true);$('brief').scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}
 function applyModeChrome(m){
   const d2=m==='2d',lv=m!=='free';
   $('mode-2d').setAttribute('aria-pressed',m==='2d');
   $('mode-3d').setAttribute('aria-pressed',m==='3d');
   $('mode-free').setAttribute('aria-pressed',m==='free');
   $('brief').hidden=!lv;$('freecard').hidden=lv;$('export').hidden=false;
-  $('cam-reset').hidden=d2;
-  $('views').classList.toggle('two',d2);
-  $('fig-goal').hidden=!d2;$('fig-top').hidden=d2;$('fig-side').hidden=d2;
-  $('btn-front').textContent=d2?'Match':'Front';$('btn-front').disabled=d2;
-  W.cv.style.cursor=d2?'crosshair':'grab';
-  $('dragtip').textContent=d2?'Point at the grid to read (x, y)':'Drag to turn';
+  W.cv.tabIndex=0;
+  applyView();
   $('top-sub').textContent=d2?'Type a rule about x and y. Every block on the 2D plane that obeys it appears.':'Type a rule about x, y and z. Every block that obeys it appears.';
   $('help-world').innerHTML=d2?'The 2D plane: <code>x</code> and <code>y</code> both go from −8 to 8, with <code>(0, 0)</code> in the middle.':'The world: <code>x</code> and <code>z</code> go from −8 to 8. <code>y</code> is height, 0 to 16.';
   document.querySelectorAll('[data-var="z"]').forEach(el=>{el.hidden=d2});
 }
-function setMode(m){plain();state.mode=m;selTarget=null;dropChaos();applyModeChrome(m);
+function setMode(m){plain();state.mode=m;selTarget=null;pick=null;dropChaos();applyModeChrome(m);
   loadLayers();if(m!=='free'){renderLevels();renderBrief()}else renderStreak();renderRules();recompute(true)}
 $('mode-2d').addEventListener('click',()=>setMode('2d'));$('mode-3d').addEventListener('click',()=>setMode('3d'));$('mode-free').addEventListener('click',()=>setMode('free'));
 
