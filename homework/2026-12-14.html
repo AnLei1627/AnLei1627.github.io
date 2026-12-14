@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AP Physics C 力學｜12/14 作業</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="hw2.css">
+</head>
+<body>
+<h1>AP Physics C 力學｜12/14 作業</h1>
+<p class="hw-subtitle">12/21（一）上課前完成，10 題選擇題，約 30 分鐘</p>
+<p>第 15 堂：由 $x(0)$、$v(0)$ 定 $A$ 和 $\phi$、$x$–$v$–$a$ 的轉換、簡諧運動的能量，加上一題串接的彈簧和一題換軌道。</p>
+<div class="hw-hint">
+<strong>寫法：</strong>全部是選擇題。先在紙上列式算完再選，不要用猜的；算的過程不用交。
+</div>
+<div class="hw-hint">
+<strong>起點只有這些：</strong>$\sum F=ma$、$x=A\cos(\omega t+\phi)$、$v=\dfrac{dx}{dt}$、$a=\dfrac{dv}{dt}$、$E=\tfrac12mv^2+\tfrac12kx^2$。其他的式子都從這裡推出來。
+</div>
+<div class="hw-topbar">
+  <label for="hw-name">學生姓名</label>
+  <input type="text" id="hw-name" placeholder="請輸入姓名" autocomplete="off">
+  <span id="hw-saved-indicator"></span>
+</div>
+<p class="hw-mode-note" style="margin-top:-6px">作答會自動存在這台裝置上，關掉頁面再打開也還在。</p>
+<ul class="hw-toc">
+  <li><a href="#xva">1–4 相位與 x、v、a</a></li>
+  <li><a href="#energy">5–8 能量</a></li>
+  <li><a href="#mix">9–10 彈簧串接、換軌道</a></li>
+  <li><a href="#hw-submit">送出</a></li>
+</ul>
+
+<div class="hw-card" id="xva">
+<h3>1–4　相位與 $x$、$v$、$a$（白板「補穩」那一板）</h3>
+<p class="hw-hint">第 2 題：$t=0$ 時相位是 $\phi$，之後相位一直<strong>變大</strong>。想找的位置對應哪些相位？從 $\phi$ 往上加，先碰到哪一個？可以畫一個圓來看（上週作業最後的<a href="2026-12-07.html#ref">參考圓小工具</a>也可以用）。</p>
+<div class="hw-q" data-qid="IC1" data-type="mcq">
+  <div class="hw-prompt"><strong>1.</strong>（補穩 ③④ 同型） A particle moves in simple harmonic motion with $x=A\cos(\omega t+\phi)$, where $\omega=2.0\ \text{rad/s}$ and $-\pi<\phi\le\pi$. At $t=0$, $x=+3.0\ \text{cm}$ and $v=+6\sqrt3\ \text{cm/s}$. Which of the following is correct?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $A=6.0$ cm, $\phi=+\pi/3$</div>
+    <div data-value="B">(B) $A=3.0$ cm, $\phi=0$</div>
+    <div data-value="C">(C) $A=6.0$ cm, $\phi=-\pi/3$</div>
+    <div data-value="D">(D) $A=6.0$ cm, $\phi=-2\pi/3$</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="IC2" data-type="mcq">
+  <div class="hw-prompt"><strong>2.</strong>（補穩 ⑤ 同型） A particle moves with $x=6.0\cos\!\left(2.0t-\dfrac{\pi}{3}\right)$ cm, where $t$ is in seconds. At what time $t>0$ does the particle <strong>first</strong> pass through $x=0$?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $\dfrac{5\pi}{12}$ s</div>
+    <div data-value="B">(B) $\dfrac{\pi}{12}$ s</div>
+    <div data-value="C">(C) $\dfrac{\pi}{4}$ s</div>
+    <div data-value="D">(D) $\dfrac{11\pi}{12}$ s</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="XVA1" data-type="mcq">
+  <div class="hw-prompt"><strong>3.</strong>（補穩 ⑤、作業 5） For the same motion, $x=6.0\cos\!\left(2.0t-\dfrac{\pi}{3}\right)$ cm, what is the acceleration of the particle at $t=0$?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $+12\ \text{cm/s}^2$</div>
+    <div data-value="B">(B) $-6.0\ \text{cm/s}^2$</div>
+    <div data-value="C">(C) $-24\ \text{cm/s}^2$</div>
+    <div data-value="D">(D) $-12\ \text{cm/s}^2$</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="XVA2" data-type="mcq">
+  <div class="hw-prompt"><strong>4.</strong>（$x$–$v$–$a$ 轉換） A block in simple harmonic motion has a maximum speed of $0.60\ \text{m/s}$ and a maximum acceleration of magnitude $3.0\ \text{m/s}^2$. Differentiate $x=A\cos(\omega t+\phi)$ to find the maximum values of $v$ and $a$. What are the angular frequency $\omega$ and the amplitude $A$?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $\omega=0.20$ rad/s, $A=3.0$ m</div>
+    <div data-value="B">(B) $\omega=5.0$ rad/s, $A=0.12$ m</div>
+    <div data-value="C">(C) $\omega=5.0$ rad/s, $A=0.60$ m</div>
+    <div data-value="D">(D) $\omega=1.8$ rad/s, $A=0.33$ m</div>
+  </div>
+</div>
+</div>
+<div class="hw-card" id="energy">
+<h3>5–8　簡諧運動的能量（白板「能量」那一板）</h3>
+<p class="hw-hint">位置的問題用 $E=\tfrac12mv^2+\tfrac12kx^2=\tfrac12kA^2$；時間的問題先寫出 $x(t)$ 和 $v(t)$ 再代進去。平方要寫清楚。</p>
+<div class="hw-q" data-qid="EN2" data-type="mcq">
+  <div class="hw-prompt"><strong>5.</strong>（能量 ② 同型） A block of mass $0.40\ \text{kg}$ on a frictionless horizontal surface is attached to an ideal spring of constant $100\ \text{N/m}$. It oscillates with amplitude $0.20\ \text{m}$. What is the speed of the block when it is at $x=0.10\ \text{m}$?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $2.7$ m/s</div>
+    <div data-value="B">(B) $3.2$ m/s</div>
+    <div data-value="C">(C) $1.6$ m/s</div>
+    <div data-value="D">(D) $2.2$ m/s</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="EN3" data-type="mcq">
+  <div class="hw-prompt"><strong>6.</strong>（能量 ③ 同型） A block on an ideal spring oscillates with amplitude $A$. At which position is the kinetic energy of the block <strong>three times</strong> the potential energy of the spring?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $x=A/4$</div>
+    <div data-value="B">(B) $x=A/3$</div>
+    <div data-value="C">(C) $x=A/2$</div>
+    <div data-value="D">(D) $x=\dfrac{\sqrt3}{2}A$</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="ENT1" data-type="mcq">
+  <div class="hw-prompt"><strong>7.</strong>（能量 ⑤、真題問答） A cart of mass $M$ on an ideal spring of constant $k$ is released from rest at $x=d$ at $t=0$, so that $x(t)=d\cos(\omega t)$ with $\omega=\sqrt{k/M}$. Which expression gives the kinetic energy of the cart as a function of time?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $\tfrac12kd^2\cos^2(\omega t)$</div>
+    <div data-value="B">(B) $\tfrac12kd^2\sin(\omega t)$</div>
+    <div data-value="C">(C) $\tfrac12kd^2\,[1-\cos(\omega t)]$</div>
+    <div data-value="D">(D) $\tfrac12kd^2\sin^2(\omega t)$</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="ENT2" data-type="mcq">
+  <div class="hw-prompt"><strong>8.</strong>（能量 ⑥ 同型） For the cart in question 7, the period of the motion is $T$. At what time after release are the kinetic energy and the potential energy <strong>first</strong> equal?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $T/4$</div>
+    <div data-value="B">(B) $T/8$</div>
+    <div data-value="C">(C) $T/6$</div>
+    <div data-value="D">(D) $T/2$</div>
+  </div>
+</div>
+</div>
+<div class="hw-card" id="mix">
+<h3>9–10　彈簧串接、換軌道</h3>
+<p class="hw-hint">第 9 題：兩條彈簧頭尾相接時，兩條受到的力一樣大，總伸長是兩條加起來。先從這裡寫出「力和總伸長」的關係，再寫 $\sum F=ma$。第 10 題：引擎做的功等於<strong>總力學能</strong>的變化。</p>
+<figure class="hw-fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 150" width="400" height="150" font-family="Times New Roman,serif" font-size="17" fill="currentColor" role="img"><line x1="40" y1="30" x2="40" y2="120" stroke="currentColor" stroke-width="3"/><line x1="40" y1="40" x2="30" y2="50" stroke="currentColor" stroke-width="1.5"/><line x1="40" y1="52" x2="30" y2="62" stroke="currentColor" stroke-width="1.5"/><line x1="40" y1="64" x2="30" y2="74" stroke="currentColor" stroke-width="1.5"/><line x1="40" y1="76" x2="30" y2="86" stroke="currentColor" stroke-width="1.5"/><line x1="40" y1="88" x2="30" y2="98" stroke="currentColor" stroke-width="1.5"/><line x1="40" y1="100" x2="30" y2="110" stroke="currentColor" stroke-width="1.5"/><line x1="40" y1="112" x2="30" y2="122" stroke="currentColor" stroke-width="1.5"/><line x1="40" y1="120" x2="385" y2="120" stroke="currentColor" stroke-width="2"/><polyline fill="none" stroke="currentColor" stroke-width="2" points="40.0,85.0 52.0,85.0 54.7,76.0 60.1,94.0 65.4,76.0 70.8,94.0 76.2,76.0 81.6,94.0 86.9,76.0 92.3,94.0 97.7,76.0 103.1,94.0 108.4,76.0 113.8,94.0 119.2,76.0 124.6,94.0 129.9,76.0 135.3,94.0 138.0,85.0 150.0,85.0"/><polyline fill="none" stroke="currentColor" stroke-width="2" points="150.0,85.0 162.0,85.0 164.7,76.0 170.1,94.0 175.4,76.0 180.8,94.0 186.2,76.0 191.6,94.0 196.9,76.0 202.3,94.0 207.7,76.0 213.1,94.0 218.4,76.0 223.8,94.0 229.2,76.0 234.6,94.0 239.9,76.0 245.3,94.0 248.0,85.0 260.0,85.0"/><circle cx="150" cy="85" r="3"/><text x="95" y="62" font-style="italic" text-anchor="middle">k</text><text x="205" y="62" font-style="italic" text-anchor="middle">k</text><rect x="260" y="50" width="80" height="70" fill="rgba(58,114,208,.18)" stroke="currentColor" stroke-width="2"/><text x="300" y="91" font-style="italic" text-anchor="middle">m</text><text x="200" y="20" font-size="13" text-anchor="middle">frictionless; two identical springs joined end to end</text></svg></figure>
+<div class="hw-q" data-qid="K46s" data-type="mcq">
+  <div class="hw-prompt"><strong>9.</strong>（真題 46 同型：串接） A block of mass $m$ on a single ideal spring of constant $k$ oscillates horizontally with period $T_0$. The block is now attached to the wall by two identical springs of constant $k$ joined end to end (in series), as shown. What is the new period?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $T_0/\sqrt2$</div>
+    <div data-value="B">(B) $2T_0$</div>
+    <div data-value="C">(C) $\sqrt2\,T_0$</div>
+    <div data-value="D">(D) $T_0$</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="P8y" data-type="mcq">
+  <div class="hw-prompt"><strong>10.</strong>（作業 9 同型） A spacecraft of mass $m$ is in a circular orbit of radius $r_1$ around a planet, moving with speed $v_0$. Its engines fire and it ends up in a circular orbit of radius $3r_1$. In terms of $m$ and $v_0$, what is the total work done by the engines?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $+\tfrac13mv_0^2$</div>
+    <div data-value="B">(B) $-\tfrac13mv_0^2$</div>
+    <div data-value="C">(C) $+\tfrac23mv_0^2$</div>
+    <div data-value="D">(D) $0$</div>
+  </div>
+</div>
+</div>
+
+<div class="hw-card" id="unsure">
+<h3>（選填）哪幾題沒把握？</h3>
+<div class="hw-q" data-qid="unsure" data-type="text">
+  <div class="hw-prompt">寫題號就好，例如「2、9」。下週上課會先看這幾題。</div>
+</div>
+</div>
+
+
+<div class="hw-submit-section" id="hw-submit">
+<h2>送出</h2>
+<p class="hw-hint">寫到一半可以按「暫存到雲端」；全部寫完按「正式送出」。送出後會顯示「老師已收到」和回條編號；之後想修改可以再送，每一版都會保留。</p>
+<div class="hw-submit-row">
+  <button type="button" class="hw-draft-btn hw-btn hw-btn-secondary">☁️ 暫存到雲端</button>
+  <button type="button" class="hw-submit-btn hw-btn">正式送出</button>
+  <button type="button" class="hw-fallback-btn hw-btn hw-btn-secondary">顯示摘要（備用）</button>
+  <span class="hw-mode-note"></span>
+</div>
+<div class="hw-submit-result"></div>
+</div>
+
+<footer class="hw-footer">題目僅供課程練習使用</footer>
+
+<script>
+window.HW_ID = "2026-12-14";
+// Google Apps Script Web App 的 /exec 網址（跟 physics-sims 的作業共用同一個收件表）
+window.HW_SUBMIT_ENDPOINT = "https://script.google.com/macros/s/AKfycbxGULVaq2fIUqSNY1HeWRH7FRf94tdr4d1lfi90WvDQ2wTQmcYCrAummLBiccWdLjdm/exec";
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="hw2.js"></script>
+</body>
+</html>
