@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-4tVxZq34.js";var t=e({audioSegId:()=>r});function n(e){return e?[{n:1,mime:e.mime,offsetMs:e.offsetMs},...(e.more??[]).map((e,t)=>({n:t+2,mime:e.mime,offsetMs:e.offsetMs}))]:[]}var r=(e,t)=>t<=1?e:`${e}-s${t}`;export{n,t as r,r as t};
