@@ -1,28 +1,38 @@
 {
-  "id": "live-audio-v1",
-  "title": "錄音即時上傳：要雲端部署與真的 iPad",
+  "id": "board-mcp-v1",
+  "title": "讓 Claude 看：iPad 自學＋Claude App",
   "items": [
     {
-      "id": "deploy",
-      "title": "Mac 上部署新版雲端中繼",
-      "why": "雲端中繼只有你的 Mac 能部署；沒部署前照舊下課整份上傳，不會壞，只是沒有即時上傳",
+      "id": "ipad-upload",
+      "title": "iPad 上打開〔👀 讓 Claude 看〕、寫幾列",
+      "why": "要真的雲端中繼（Mac 上部署過）和 iPad 的筆；Claude 這邊只能用假的中繼測",
       "steps": [
-        "Mac 終端機：cd 到 TutorBoard 的 relay-cf 資料夾",
-        "npx wrangler deploy"
+        "Mac 上先照 docs/cloud-relay.md 4.8 的 0、2 建 bucket、部署",
+        "iPad 開始上課選「自學」，開講義 → ☰〔👀 讓 Claude 看〕",
+        "寫兩三列、停筆幾秒"
       ],
-      "expect": "印出 Deployed，沒有錯誤"
+      "expect": "右上角「👀 Claude 看得到 · 時間 已上傳」；寫完幾秒時間會更新。顯示「上傳失敗」就回報那行字"
     },
     {
-      "id": "ipad-close",
-      "title": "下一堂家教課：下課存完馬上闔 iPad",
-      "why": "iPad Safari 闔上時會不會切斷上傳，只有真機看得出來",
+      "id": "claude-reads",
+      "title": "Claude App 讀得清你的手寫",
+      "why": "Claude 讀不讀得清要看你真的手寫和講義",
       "steps": [
-        "照常上課（有錄音）",
-        "〔下課〕看到存好了就闔上 iPad",
-        "過 10 分鐘看 teaching 有沒有那堂的逐字稿"
+        "在 claude.ai（電腦或手機）開新對話，確認「Anlei-tutorboard MCP」連接器開著",
+        "問「看一下我的白板，第 1 階寫得對嗎」",
+        "再寫一列，問「我剛剛改了什麼」"
       ],
-      "expect": "逐字稿照常出現；沒出現就打開 TutorBoard 等幾秒（會自動補傳、跳提示）"
+      "expect": "Claude 說得出你寫了什麼、在哪一列；第二次只講新寫的那列。說看不到或亂猜就回報"
+    },
+    {
+      "id": "phone-app",
+      "title": "手機 App 也看得到（選做）",
+      "why": "要主人的手機和 Claude App",
+      "steps": [
+        "手機 Claude App 開新對話，問「看一下我的白板」"
+      ],
+      "expect": "跟電腦一樣看得到圖"
     }
   ],
-  "version": "c0f894c on master"
+  "version": "8a4e475 on master"
 }
