@@ -3,16 +3,6 @@
   "title": "Google 同步：換裝置拿回金鑰與設定",
   "items": [
     {
-      "id": "client-id",
-      "title": "建 Google 用戶端 ID、貼進設定",
-      "why": "要用主人的 Google 帳號在 Google Cloud 後台建；Claude 進不去，也連不到真的 Google",
-      "steps": [
-        "照 docs/google-login.md 建一組用戶端 ID（約 10 分鐘）",
-        "☰〔設定〕→〔Google 同步〕→ 貼上用戶端 ID →〔儲存〕"
-      ],
-      "expect": "出現〔用 Google 登入〕。貼了不能存就是 ID 格式不對，回報你貼的字（ID 不是秘密）"
-    },
-    {
       "id": "ipad-login",
       "title": "iPad Safari 登入跳得回來",
       "why": "要真的 iPad Safari 與真的 Google 登入頁；Claude 只用假的 Google 測過",
@@ -27,7 +17,7 @@
       "title": "另一台登入，金鑰回來",
       "why": "要主人的第二台裝置",
       "steps": [
-        "Mac 或 Windows 開網站 → 貼同一組用戶端 ID → 登入同一個 Google 帳號",
+        "Mac 或 Windows 開網站 →〔設定〕→〔Google 同步〕→ 登入同一個 Google 帳號",
         "設定〔AI 與 API key〕看 API key 有沒有顯示末四碼；框一段問 AI"
       ],
       "expect": "出現「從雲端拿回 N 項」，API key 有末四碼，問 AI 有回答，都不用重新整理"
@@ -51,5 +41,5 @@
       "expect": "閃一下 Google 就回來，不用再選帳號。每次都要重新選帳號或按同意就回報（測試中的專案每 7 天會多一次同意，那是 Google 的規定）"
     }
   ],
-  "version": "0e210f0 on master"
+  "version": "e0db96f on master"
 }
