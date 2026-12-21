@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AP Physics C 力學｜12/21 作業</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="hw2.css">
+</head>
+<body>
+<h1>AP Physics C 力學｜12/21 作業</h1>
+<p class="hw-subtitle">12/28（一）上課前完成，10 題選擇題，約 30 分鐘</p>
+<p>第 16 堂：從 $x(t)$ 讀出 $\omega$、$k$、$T$，兩條彈簧夾一個方塊（2025 AP 問答題 Q2）、動能隨時間的圖、掛起來的彈簧、黏土落在方塊和盤子上。</p>
+<div class="hw-hint">
+<strong>寫法：</strong>全部是選擇題。先在紙上列式算完再選，不要用猜的；算的過程不用交。題目裡的 $g$ 用 $10\ \text{m/s}^2$。
+</div>
+<div class="hw-hint">
+<strong>起點只有這些：</strong>$\sum F=ma$、$x=A\cos(\omega t+\phi)$、$v=\dfrac{dx}{dt}$、$a=\dfrac{dv}{dt}$、$E=\tfrac12mv^2+\tfrac12kx^2$、動量守恆。其他的式子都從這裡推出來。
+</div>
+<div class="hw-topbar">
+  <label for="hw-name">學生姓名</label>
+  <input type="text" id="hw-name" placeholder="請輸入姓名" autocomplete="off">
+  <span id="hw-saved-indicator"></span>
+</div>
+<p class="hw-mode-note" style="margin-top:-6px">作答會自動存在這台裝置上，關掉頁面再打開也還在。</p>
+<ul class="hw-toc">
+  <li><a href="#read">1–2 從 x(t) 讀出 k 和 T</a></li>
+  <li><a href="#q2">3–5 兩條彈簧、動能的圖、換重的方塊</a></li>
+  <li><a href="#vert">6 掛起來的彈簧</a></li>
+  <li><a href="#clay">7–10 黏土</a></li>
+  <li><a href="#hw-submit">送出</a></li>
+</ul>
+
+<div class="hw-card" id="read">
+<h3>1–2　從 $x(t)$ 讀出 $k$ 和 $T$（白板「$a$ 跟 $x$」那一板）</h3>
+<p class="hw-hint">第 1 題：把 $x(t)$ 微分兩次，寫成 $a=(\ \ )\,x$，再用 $\sum F=ma$ 跟 $-kx$ 比。</p>
+<div class="hw-q" data-qid="RK1" data-type="mcq">
+  <div class="hw-prompt"><strong>1.</strong>（$a$ 跟 $x$ 同型） A block of mass $0.50$ kg attached to an ideal spring oscillates on a horizontal frictionless surface. Its position is $x(t)=0.15\cos(6.0\,t)$, with $x$ in meters and $t$ in seconds. What is the spring constant $k$?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $3.0$ N/m</div>
+    <div data-value="B">(B) $9.0$ N/m</div>
+    <div data-value="C">(C) $18$ N/m</div>
+    <div data-value="D">(D) $72$ N/m</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="RK2" data-type="mcq">
+  <div class="hw-prompt"><strong>2.</strong>（同一個方塊） For the block in question 1, what is the period of the motion?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $0.17$ s</div>
+    <div data-value="B">(B) $1.05$ s</div>
+    <div data-value="C">(C) $0.95$ s</div>
+    <div data-value="D">(D) $6.0$ s</div>
+  </div>
+</div>
+</div>
+
+<div class="hw-card" id="q2">
+<h3>3–5　兩條彈簧、動能的圖、換重的方塊（2025 Q2 那一板）</h3>
+<p class="hw-hint">第 3 題：先寫能量守恆。兩個位置都要把<strong>兩條彈簧的位能</strong>寫進去，速率是 0 的地方動能是 0。</p>
+<figure class="hw-fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 160" width="420" height="160" font-family="Times New Roman,serif" font-size="17" fill="currentColor" role="img"><line x1="30" y1="30" x2="30" y2="120" stroke="currentColor" stroke-width="3"/><line x1="30" y1="40" x2="20" y2="50" stroke="currentColor" stroke-width="1.5"/><line x1="30" y1="52" x2="20" y2="62" stroke="currentColor" stroke-width="1.5"/><line x1="30" y1="64" x2="20" y2="74" stroke="currentColor" stroke-width="1.5"/><line x1="30" y1="76" x2="20" y2="86" stroke="currentColor" stroke-width="1.5"/><line x1="30" y1="88" x2="20" y2="98" stroke="currentColor" stroke-width="1.5"/><line x1="30" y1="100" x2="20" y2="110" stroke="currentColor" stroke-width="1.5"/><line x1="30" y1="112" x2="20" y2="122" stroke="currentColor" stroke-width="1.5"/><line x1="390" y1="30" x2="390" y2="120" stroke="currentColor" stroke-width="3"/><line x1="390" y1="40" x2="400" y2="50" stroke="currentColor" stroke-width="1.5"/><line x1="390" y1="52" x2="400" y2="62" stroke="currentColor" stroke-width="1.5"/><line x1="390" y1="64" x2="400" y2="74" stroke="currentColor" stroke-width="1.5"/><line x1="390" y1="76" x2="400" y2="86" stroke="currentColor" stroke-width="1.5"/><line x1="390" y1="88" x2="400" y2="98" stroke="currentColor" stroke-width="1.5"/><line x1="390" y1="100" x2="400" y2="110" stroke="currentColor" stroke-width="1.5"/><line x1="390" y1="112" x2="400" y2="122" stroke="currentColor" stroke-width="1.5"/><line x1="30" y1="120" x2="390" y2="120" stroke="currentColor" stroke-width="2"/><polyline fill="none" stroke="currentColor" stroke-width="2" points="30.0,85 42.0,85 42.0,85 49.2,76 56.5,94 63.8,76 71.0,94 78.2,76 85.5,94 92.8,76 100.0,94 107.2,76 114.5,94 121.8,76 129.0,94 136.2,76 143.5,94 150.8,76 158.0,85 170.0,85"/><polyline fill="none" stroke="currentColor" stroke-width="2" points="250.0,85 262.0,85 262.0,85 269.2,76 276.5,94 283.8,76 291.0,94 298.2,76 305.5,94 312.8,76 320.0,94 327.2,76 334.5,94 341.8,76 349.0,94 356.2,76 363.5,94 370.8,76 378.0,85 390.0,85"/><rect x="170" y="50" width="80" height="70" fill="rgba(58,114,208,.18)" stroke="currentColor" stroke-width="2"/><text x="210" y="91" font-style="italic" text-anchor="middle">m</text><text x="100" y="62" font-style="italic" text-anchor="middle">k</text><text x="320" y="62" font-style="italic" text-anchor="middle">3k</text><line x1="210" y1="125" x2="210" y2="140" stroke="currentColor" stroke-width="1.5"/><text x="210" y="155" font-size="14" text-anchor="middle">x = 0 (both springs relaxed)</text><text x="210" y="20" font-size="13" text-anchor="middle">frictionless; one spring on each side of the block</text></svg></figure>
+<div class="hw-q" data-qid="Q2B2" data-type="mcq">
+  <div class="hw-prompt"><strong>3.</strong>（2025 Q2 B 同型） A block of mass $m$ on a horizontal frictionless surface is attached to two ideal springs, one on each side, as shown. The left spring has spring constant $k$ and the right spring has spring constant $3k$. Both springs are relaxed when the block is at $x=0$. The block is released from rest at $x=x_1$. What is the speed of the block as it passes through $x=\tfrac12x_1$?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $x_1\sqrt{\dfrac{3k}{m}}$</div>
+    <div data-value="B">(B) $2x_1\sqrt{\dfrac{k}{m}}$</div>
+    <div data-value="C">(C) $\dfrac{\sqrt3}{2}\,x_1\sqrt{\dfrac{k}{m}}$</div>
+    <div data-value="D">(D) $x_1\sqrt{\dfrac{k}{m}}$</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="Q2C2" data-type="mcq">
+  <div class="hw-prompt"><strong>4.</strong>（2025 Q2 C、作業 7） A block on an ideal spring is released from rest at $x=A$ at $t=0$ and oscillates on a frictionless surface with period $T$. Which statement correctly describes the kinetic energy $K$ of the block as a function of time?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $K=0$ only at $t=0,\ T,\ 2T,\ \dots$, and $K$ is never negative</div>
+    <div data-value="B">(B) $K$ is maximum at $t=0$ and zero at $t=\tfrac14T$</div>
+    <div data-value="C">(C) $K=0$ at $t=0,\ \tfrac12T,\ T,\ \dots$, and $K$ is negative between $t=\tfrac14T$ and $t=\tfrac34T$</div>
+    <div data-value="D">(D) $K=0$ at $t=0,\ \tfrac12T,\ T,\ \tfrac32T,\ \dots$, and $K$ is never negative</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="Q2D2" data-type="mcq">
+  <div class="hw-prompt"><strong>5.</strong>（2025 Q2 D 同型） A block of mass $m$ on an ideal spring is released from rest at $x=x_1$ on a frictionless surface; it oscillates with period $T$ and its maximum kinetic energy is $K_{\max}$. The block is replaced by a block of mass $4m$, which is also released from rest at $x=x_1$. Which is correct for the new block?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) Period $2T$; maximum kinetic energy $K_{\max}$</div>
+    <div data-value="B">(B) Period $2T$; maximum kinetic energy $\tfrac14K_{\max}$</div>
+    <div data-value="C">(C) Period $4T$; maximum kinetic energy $K_{\max}$</div>
+    <div data-value="D">(D) Period $T$; maximum kinetic energy $K_{\max}$</div>
+  </div>
+</div>
+</div>
+
+<div class="hw-card" id="vert">
+<h3>6　掛起來的彈簧（選擇題 4 後面加問的那一段）</h3>
+<p class="hw-hint">先找平衡位置時彈簧伸長多少（$kd=mg$），最低點的伸長量是「平衡時的伸長＋振幅」。問的是<strong>彈簧的力</strong>，不是合力。</p>
+<div class="hw-q" data-qid="VS1" data-type="mcq">
+  <div class="hw-prompt"><strong>6.</strong>（掛起來的彈簧） A $2.0$ kg block hangs from an ideal vertical spring of spring constant $200$ N/m and oscillates vertically with amplitude $0.050$ m about its equilibrium position. What is the magnitude of the force exerted by the spring on the block at the lowest point of the motion?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $0$ N</div>
+    <div data-value="B">(B) $10$ N</div>
+    <div data-value="C">(C) $30$ N</div>
+    <div data-value="D">(D) $20$ N</div>
+  </div>
+</div>
+</div>
+
+<div class="hw-card" id="clay">
+<h3>7–10　黏土（黏土那一板、最後的問答題 d、e）</h3>
+<p class="hw-hint">黏土黏上去那一瞬間用<strong>動量守恆</strong>（不是能量守恆）；黏上去之後才用能量守恆。週期只看振盪的質量和彈簧，跟振幅無關。第 9、10 題是上課最後那一題問答題的 d、e。</p>
+<div class="hw-q" data-qid="CL1" data-type="mcq">
+  <div class="hw-prompt"><strong>7.</strong>（黏土 Case 1） A block of mass $M$ on a horizontal frictionless surface is attached to an ideal spring and oscillates with amplitude $A$ and period $T$. At the instant the block is at $x=+A$, a lump of clay of mass $\tfrac13M$ is dropped vertically onto the block and sticks to it. What are the new amplitude and the new period?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) Amplitude $A$; period $T$</div>
+    <div data-value="B">(B) Amplitude $A$; period $\dfrac{2}{\sqrt3}\,T$</div>
+    <div data-value="C">(C) Amplitude $\dfrac{\sqrt3}{2}A$; period $\dfrac{2}{\sqrt3}\,T$</div>
+    <div data-value="D">(D) Amplitude $\dfrac{\sqrt3}{2}A$; period $T$</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="CL2" data-type="mcq">
+  <div class="hw-prompt"><strong>8.</strong>（黏土 Case 2） The same block (mass $M$, amplitude $A$) is set oscillating again. This time the clay of mass $\tfrac13M$ is dropped vertically onto the block at the instant the block passes through $x=0$, and sticks. What is the new amplitude?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $\dfrac{\sqrt3}{2}A$</div>
+    <div data-value="B">(B) $\dfrac34A$</div>
+    <div data-value="C">(C) $A$</div>
+    <div data-value="D">(D) $\dfrac{9}{16}A$</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="FRQ3d" data-type="mcq">
+  <div class="hw-prompt"><strong>9.</strong>（問答題 d） An ideal spring hangs from the ceiling. A pan of mass $M$ hangs from the spring, stretching it a distance $D$ from its unstretched length. A piece of clay, also of mass $M$, is dropped from a height $H$ onto the pan and sticks to it. How far is the spring stretched from its unstretched length at the moment the speed of the pan is a maximum?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $D$</div>
+    <div data-value="B">(B) $2D$</div>
+    <div data-value="C">(C) $\tfrac32D$</div>
+    <div data-value="D">(D) $3D$</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="FRQ3e" data-type="mcq">
+  <div class="hw-prompt"><strong>10.</strong>（問答題 e） The clay is removed and the pan is returned to rest at equilibrium. A rubber ball, also of mass $M$, is dropped from the same height $H$ onto the pan; it bounces off and is caught in midair before it hits anything else. Compared with the period of the motion after the clay stuck to the pan in question 9, the period of the pan's resulting motion is</div>
+  <div class="hw-options">
+    <div data-value="A">(A) longer, because the bounce gives the pan more momentum</div>
+    <div data-value="B">(B) the same, because the spring is the same</div>
+    <div data-value="C">(C) impossible to compare without knowing $H$</div>
+    <div data-value="D">(D) shorter, because only the pan (mass $M$) oscillates</div>
+  </div>
+</div>
+</div>
+
+<div class="hw-card" id="unsure">
+<h3>（選填）哪幾題沒把握？</h3>
+<div class="hw-q" data-qid="unsure" data-type="text">
+  <div class="hw-prompt">寫題號就好，例如「2、9」。下週上課會先看這幾題。</div>
+</div>
+</div>
+
+
+<div class="hw-submit-section" id="hw-submit">
+<h2>送出</h2>
+<p class="hw-hint">寫到一半可以按「暫存到雲端」；全部寫完按「正式送出」。送出後會顯示「老師已收到」和回條編號；之後想修改可以再送，每一版都會保留。</p>
+<div class="hw-submit-row">
+  <button type="button" class="hw-draft-btn hw-btn hw-btn-secondary">☁️ 暫存到雲端</button>
+  <button type="button" class="hw-submit-btn hw-btn">正式送出</button>
+  <button type="button" class="hw-fallback-btn hw-btn hw-btn-secondary">顯示摘要（備用）</button>
+  <span class="hw-mode-note"></span>
+</div>
+<div class="hw-submit-result"></div>
+</div>
+
+<footer class="hw-footer">題目僅供課程練習使用</footer>
+
+<script>
+window.HW_ID = "2026-12-21";
+// Google Apps Script Web App 的 /exec 網址（跟 physics-sims 的作業共用同一個收件表）
+window.HW_SUBMIT_ENDPOINT = "https://script.google.com/macros/s/AKfycbxGULVaq2fIUqSNY1HeWRH7FRf94tdr4d1lfi90WvDQ2wTQmcYCrAummLBiccWdLjdm/exec";
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="hw2.js"></script>
+</body>
+</html>
