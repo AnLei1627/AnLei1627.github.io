@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-4tVxZq34.js";import{a as t,o as n}from"./db-B8DRPCUh.js";var r=e({handoutKey:()=>i,loadHandoutData:()=>a,saveHandoutData:()=>o}),i=e=>`handout:${e}`,a=e=>t(i(e)),o=(e,t)=>n(i(e),t);export{r as i,a as n,o as r,i as t};
