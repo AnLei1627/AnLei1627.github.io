@@ -74,6 +74,7 @@ function render() {
   if (l.pdf) out.push(el('p', { className: 'row' },
     el('a', { className: 'btn', href: fileUrl(l.pdf), target: '_blank', rel: 'noopener', textContent: '打開 PDF' }),
     el('a', { className: 'btn second', href: fileUrl(l.pdf, `${l.date} 上課白板.pdf`), textContent: '下載 PDF' })))
+  if (l.fixHtml) out.push(el('div', { className: 'fix' }, el('strong', { textContent: '白板更正' }), html('div', l.fixHtml, { className: 'md' })))
   if (l.boards?.length) out.push(...l.boards.map((b, i) => el('a', { className: 'page', href: fileUrl(b.f), target: '_blank', rel: 'noopener' },
     el('img', { loading: i ? 'lazy' : 'eager', width: b.w, height: b.h, alt: `上課白板第 ${i + 1} 頁，共 ${l.boards.length} 頁`, src: fileUrl(b.f) }))))
   if (!l.pdf && !l.boards?.length) out.push(el('div', { className: 'none', textContent: l.noBoard ?? '白板還沒放上來' }))

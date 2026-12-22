@@ -31,6 +31,7 @@ h3{font-size:17px}
 .none{border:1.5px dashed var(--line);border-radius:12px;padding:30px 20px;text-align:center;color:var(--muted)}
 .loading{padding:30vh 20px 0;text-align:center;color:var(--muted)}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.fix{background:var(--soft);border-radius:12px;padding:14px 18px;margin:0 0 14px}
 .btn.second{background:var(--soft);color:var(--text)}
 .btn:disabled{opacity:.6}
 .page{display:block;margin:0 0 12px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
