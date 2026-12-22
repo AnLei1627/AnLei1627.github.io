@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://class-records.anlei-tutorboard.workers.dev; img-src https://class-records.anlei-tutorboard.workers.dev; base-uri 'none'; form-action 'none'">
+<meta name="api" content="https://class-records.anlei-tutorboard.workers.dev">
+<title>上課紀錄</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="gate" id="gate" hidden>
+  <h1>上課紀錄</h1>
+  <p>輸入老師給你的代碼，看自己上過的課。</p>
+  <form id="form" novalidate>
+    <label for="code">代碼</label>
+    <input id="code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="14" aria-describedby="err">
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" id="go">打開</button>
+  </form>
+</main>
+<p class="loading" id="loading" role="status" hidden>打開中…</p>
+<div id="app" hidden>
+  <div class="top"><div><strong id="name"></strong><span id="course"></span></div><button class="link" id="out">換代碼</button></div>
+  <div class="wrap"><article id="lesson"></article><nav id="all" aria-label="所有上課紀錄"><h2>所有上課紀錄</h2><ol id="list"></ol></nav></div>
+</div>
+<noscript>這個網頁需要開啟 JavaScript。</noscript>
+<script src="app.js"></script>
+</body>
+</html>

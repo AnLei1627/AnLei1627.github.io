@@ -1,0 +1,54 @@
+:root{--accent:#2563c9;--on:#fff;--text:#15181d;--bg:#fff;--soft:#f3f5f8;--line:#d9dee6;--muted:#5c6572;--err:#b3261e}
+@media(prefers-color-scheme:dark){:root{--accent:#8ab2ff;--on:#0f1830;--text:#e9ecf1;--bg:#14171c;--soft:#1d2128;--line:#363d48;--muted:#a3acb9;--err:#ff8a7d}.md img[data-file$=".svg"]{filter:invert(1) hue-rotate(180deg)}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:17px/1.7 -apple-system,"PingFang TC","Segoe UI","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",sans-serif;color:var(--text);background:var(--bg);-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border:0;border-radius:10px;background:var(--accent);color:var(--on);font-weight:600;text-decoration:none}
+.gate{max-width:400px;margin:0 auto;padding:14vh 20px 40px}
+.gate h1{font-size:28px;line-height:1.3;margin:0 0 6px}
+.gate p{margin:0 0 24px;color:var(--muted)}
+.gate label{display:block;font-weight:600;margin-bottom:6px}
+.gate input{width:100%;min-height:56px;padding:8px 14px;font:600 24px/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;border:1.5px solid var(--muted);border-radius:10px;background:var(--bg);color:var(--text)}
+.gate input[aria-invalid=true]{border-color:var(--err)}
+.gate .err{color:var(--err);min-height:1.7em;margin:6px 0 10px}
+.gate .btn{width:100%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.top strong{font-size:18px}
+.top span{color:var(--muted);margin-left:10px;font-size:15px}
+.link{background:none;border:0;padding:10px 0;min-height:44px;color:var(--accent);white-space:nowrap;font-size:15px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 64px}
+article{min-width:0;max-width:680px}
+article header{padding:28px 0 4px}
+.when{color:var(--muted);margin:0}
+h1.t{font-size:clamp(25px,5.4vw,32px);line-height:1.35;margin:2px 0 0;text-wrap:balance}
+h2{font-size:20px;line-height:1.4;margin:36px 0 10px}
+h3{font-size:17px}
+.hw{margin-top:20px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:12px;padding:16px 18px}
+.hw p{margin:0}.hw .s{color:var(--muted);font-size:15px}
+.none{border:1.5px dashed var(--line);border-radius:12px;padding:30px 20px;text-align:center;color:var(--muted)}
+.loading{padding:30vh 20px 0;text-align:center;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.btn.second{background:var(--soft);color:var(--text)}
+.btn:disabled{opacity:.6}
+.page{display:block;margin:0 0 12px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.page img{display:block;width:100%;height:auto}
+.jump{display:inline-block;padding:10px 0}
+.hw+h2{margin-top:32px}
+.md h3{margin:18px 0 2px;padding-top:16px;border-top:1px solid var(--line)}
+.md h3:first-child{margin-top:0;padding-top:0;border-top:0}
+.md p{margin:4px 0}
+.md img{display:block;width:min(100%,300px);height:auto;margin:12px 0 4px}
+math{font-size:1.06em}
+math[display=block]{margin:10px 0;text-align:left;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+ul{margin:0;padding-left:1.3em}li{margin:4px 0}
+nav h2{margin-top:44px}
+nav ol{list-style:none;margin:0;padding:0}
+nav li{margin:0;border-top:1px solid var(--line)}
+nav li a{color:inherit;text-decoration:none;display:grid;grid-template-columns:3.4em 1fr;align-items:center;gap:0 10px;min-height:52px;padding:10px 8px;line-height:1.5;font-size:16px}
+nav li a:hover{background:var(--soft)}
+nav .d{color:var(--muted);font-variant-numeric:tabular-nums}
+nav [aria-current=page]{background:var(--soft);font-weight:600}
+@media(min-width:900px){.jump{display:none}.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px}nav h2{margin-top:32px}article{max-width:none}}
