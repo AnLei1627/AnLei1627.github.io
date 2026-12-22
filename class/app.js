@@ -1,5 +1,6 @@
 // 學生上課紀錄（TutorBoard repo 的 class-cf/web，部署時複製到 github.io 的 class/）。
 // 這裡沒有任何學生資料：代碼對了，雲端（class-cf/src）才給內容。
+// 網址 # 後面：空白＝最新一堂、#2026-12-21＝那一堂、#2026-12-21/p3＝那一堂的白板第 3 頁（放大檢視）、#list＝所有上課紀錄、#boards＝所有白板
 const API = document.querySelector('meta[name=api]').content
 const KEY = 'class.code'
 const $ = (id) => document.getElementById(id)
@@ -8,6 +9,8 @@ const store = {
   set: (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY) } catch { /* 無痕模式：這次有效就好 */ } },
 }
 let data = null
+let shown = null // 目前畫出來的是哪一堂（同一堂開關白板檢視時不重畫）
+let viewerPushed = false // 白板檢視是在這個頁面裡點開的（關掉＝上一頁）
 
 const el = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props)
@@ -17,6 +20,8 @@ const el = (tag, props = {}, ...kids) => {
 // html 只來自老師自己的上架工具（class-cf/tools/publish.mjs）
 const html = (tag, s, props = {}) => el(tag, { ...props, innerHTML: s })
 const fileUrl = (name, dl) => `${API}/f/${data.token}/${name}${dl ? `?dl=${encodeURIComponent(dl)}` : ''}`
+const when = (l) => `${l.n ? `第 ${l.n} 堂・` : ''}${l.day}（${l.weekday}）`
+const pages = (l) => l.boards?.length ?? 0
 
 function show(which) {
   for (const id of ['gate', 'loading', 'app']) $(id).hidden = id !== which
@@ -24,6 +29,9 @@ function show(which) {
 
 function askCode(message = '') {
   data = null
+  shown = null
+  $('viewer').hidden = true
+  document.body.classList.remove('noscroll')
   document.title = '上課紀錄'
   $('err').textContent = message
   $('code').setAttribute('aria-invalid', String(!!message))
@@ -49,41 +57,171 @@ async function open(code) {
   return null
 }
 
-function render() {
-  const want = decodeURIComponent(location.hash.slice(1))
-  const l = data.lessons.find((x) => x.date === want) ?? data.lessons[0]
-  $('name').textContent = data.name
-  $('course').textContent = data.course ?? ''
+/** 網址 # 後面 → 要看什麼 */
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1))
+  if (h === 'list' || h === 'all') return { view: 'list' }
+  if (h === 'boards') return { view: 'boards' }
+  const [date, p] = h.split('/')
+  const lesson = data.lessons.find((x) => x.date === date) ?? data.lessons[0]
+  const page = /^p\d+$/.test(p ?? '') ? Math.min(pages(lesson), Math.max(1, Number(p.slice(1)))) : 0
+  return { view: 'lesson', lesson, page }
+}
+
+const chip = (text) => el('span', { className: 'chip', textContent: text })
+const chips = (l) => [pages(l) ? chip(`白板 ${pages(l)} 頁`) : null, l.pointsHtml ? chip('重點') : null, l.homework ? chip('作業') : null]
+
+function renderLesson(l) {
   $('list').replaceChildren(...data.lessons.map((x) => {
     const a = el('a', { href: `#${x.date}` }, el('span', { className: 'd', textContent: x.day }), html('span', x.shortHtml))
     if (x === l) a.setAttribute('aria-current', 'page')
     return el('li', {}, a)
   }))
-  document.title = `${l.day} 上課紀錄`
-
+  const jump = (label, id) => el('button', { className: 'chip go', type: 'button', textContent: label, onclick: () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) })
   const out = [el('header', {},
-    el('p', { className: 'when', textContent: `第 ${l.n} 堂・${l.day}（${l.weekday}）` }),
+    el('p', { className: 'when', textContent: when(l) }),
     html('h1', l.titleHtml, { className: 't', tabIndex: -1 }),
-    el('a', { className: 'jump', href: '#all', textContent: '看所有的課' }))]
+    el('p', { className: 'chips' }, pages(l) ? jump(`白板 ${pages(l)} 頁`, 'sec-board') : null, l.pointsHtml ? jump('重點', 'sec-points') : null, l.nextHtml ? jump('下次上課', 'sec-next') : null))]
   if (l.homework) out.push(el('section', { className: 'hw' },
     el('div', {}, el('p', {}, el('strong', { textContent: `作業${l.homework.title ? `：${l.homework.title}` : ''}` })),
       l.homework.note ? el('p', { className: 's', textContent: l.homework.note }) : null),
     el('a', { className: 'btn', href: l.homework.url, target: '_blank', rel: 'noopener', textContent: '打開作業' })))
 
-  out.push(el('h2', { textContent: '上課白板' }))
+  out.push(el('h2', { id: 'sec-board', textContent: '上課白板' }))
   if (l.pdf) out.push(el('p', { className: 'row' },
     el('a', { className: 'btn', href: fileUrl(l.pdf), target: '_blank', rel: 'noopener', textContent: '打開 PDF' }),
     el('a', { className: 'btn second', href: fileUrl(l.pdf, `${l.date} 上課白板.pdf`), textContent: '下載 PDF' })))
   if (l.fixHtml) out.push(el('div', { className: 'fix' }, el('strong', { textContent: '白板更正' }), html('div', l.fixHtml, { className: 'md' })))
-  if (l.boards?.length) out.push(...l.boards.map((b, i) => el('a', { className: 'page', href: fileUrl(b.f), target: '_blank', rel: 'noopener' },
-    el('img', { loading: i ? 'lazy' : 'eager', width: b.w, height: b.h, alt: `上課白板第 ${i + 1} 頁，共 ${l.boards.length} 頁`, src: fileUrl(b.f) }))))
-  if (!l.pdf && !l.boards?.length) out.push(el('div', { className: 'none', textContent: l.noBoard ?? '白板還沒放上來' }))
+  if (pages(l)) {
+    out.push(el('p', { className: 'hint', textContent: '點一頁可以放大，左右翻頁。' }))
+    out.push(...l.boards.map((b, i) => el('a', { className: 'page', href: `#${l.date}/p${i + 1}` },
+      el('img', { loading: i ? 'lazy' : 'eager', width: b.w, height: b.h, alt: `上課白板第 ${i + 1} 頁，共 ${l.boards.length} 頁`, src: fileUrl(b.f) }),
+      el('span', { className: 'pno', textContent: `${i + 1} / ${l.boards.length}` }))))
+  }
+  if (!l.pdf && !pages(l)) out.push(el('div', { className: 'none', textContent: l.noBoard ?? '白板還沒放上來' }))
 
-  out.push(el('h2', { textContent: '這堂的重點' }))
+  out.push(el('h2', { id: 'sec-points', textContent: '這堂的重點' }))
   out.push(l.pointsHtml ? html('div', l.pointsHtml, { className: 'md' }) : el('div', { className: 'none', textContent: '重點還沒整理好' }))
-  if (l.nextHtml) out.push(el('h2', { textContent: `下次上課${l.nextWhen ? `：${l.nextWhen}` : ''}` }), html('div', l.nextHtml, { className: 'md' }))
+  if (l.nextHtml) out.push(el('h2', { id: 'sec-next', textContent: `下次上課${l.nextWhen ? `：${l.nextWhen}` : ''}` }), html('div', l.nextHtml, { className: 'md' }))
+
+  // 上一堂、下一堂（lessons 是新的在前面）
+  const i = data.lessons.indexOf(l)
+  const side = (x, label, cls) => x ? el('a', { className: cls, href: `#${x.date}` }, el('span', { className: 'd', textContent: `${label}・${x.day}` }), html('span', x.shortHtml)) : el('span', {})
+  if (data.lessons.length > 1) out.push(el('nav', { className: 'pn', ariaLabel: '上一堂、下一堂' }, side(data.lessons[i + 1], '← 上一堂', 'older'), side(data.lessons[i - 1], '下一堂 →', 'newer')))
   $('lesson').replaceChildren(...out)
-  for (const i of $('lesson').querySelectorAll('img[data-file]')) i.src = fileUrl(i.dataset.file)
+  for (const im of $('lesson').querySelectorAll('img[data-file]')) im.src = fileUrl(im.dataset.file)
+}
+
+function renderList() {
+  $('list-sub').textContent = `共 ${data.lessons.length} 堂，新的在上面。`
+  $('cards').replaceChildren(...data.lessons.map((l) => el('li', {}, el('a', { className: 'card', href: `#${l.date}` },
+    el('span', { className: 'cd' }, el('strong', { textContent: l.day }), el('span', { textContent: `（${l.weekday}）` })),
+    el('span', { className: 'cb' }, html('span', l.titleHtml, { className: 'ct' }), el('span', { className: 'chips' }, l.n ? chip(`第 ${l.n} 堂`) : null, ...chips(l)))))))
+}
+
+function renderBoards() {
+  const has = data.lessons.filter(pages)
+  $('boards-sub').textContent = has.length ? `${has.length} 堂有白板，點一下從第 1 頁開始看。` : '白板還沒放上來。'
+  $('grid').replaceChildren(...has.map((l, i) => {
+    const t = l.thumb ?? l.boards[0]
+    return el('li', {}, el('a', { className: 'bcard', href: `#${l.date}/p1` },
+      el('span', { className: 'thumb' }, el('img', { loading: i < 4 ? 'eager' : 'lazy', width: t.w, height: t.h, alt: '', src: fileUrl(t.f) })),
+      el('span', { className: 'bd', textContent: `${l.day}（${l.weekday}）・${pages(l)} 頁` }), html('span', l.shortHtml, { className: 'bt' })))
+  }))
+}
+
+// ---- 白板放大檢視：左右滑或按 ‹ › 翻頁
+let vLesson = null
+const vIndex = () => Math.round($('v-strip').scrollLeft / Math.max(1, $('v-strip').clientWidth))
+function vUpdate() {
+  if (!vLesson) return
+  const i = Math.min(pages(vLesson) - 1, Math.max(0, vIndex()))
+  $('v-count').textContent = `${i + 1} / ${pages(vLesson)}`
+  $('v-prev').disabled = vAt() === 0
+  $('v-next').disabled = vAt() === pages(vLesson) - 1
+  const want = `#${vLesson.date}/p${i + 1}`
+  if (location.hash !== want) try { history.replaceState(history.state, '', want) } catch { /* Safari 一下子換太多次會擋：網址沒跟上不影響翻頁 */ }
+}
+let vWant = null // 正在滑過去的那一頁（連按兩下〔下一頁〕要走兩頁，不能照還沒滑到的位置算）
+const vAt = () => vWant ?? vIndex()
+function vGo(i, smooth = true) {
+  const s = $('v-strip')
+  i = Math.min(pages(vLesson) - 1, Math.max(0, i))
+  vWant = smooth && i !== vIndex() ? i : null
+  s.scrollTo({ left: i * s.clientWidth, behavior: smooth ? 'smooth' : 'instant' })
+}
+function openViewer(l, page) {
+  if (vLesson !== l) {
+    vLesson = l
+    $('v-title').textContent = `${l.day} 白板`
+    $('v-strip').replaceChildren(...l.boards.map((b, i) => el('div', { className: 'vp' },
+      el('img', { loading: Math.abs(i - (page - 1)) <= 1 ? 'eager' : 'lazy', width: b.w, height: b.h, alt: `上課白板第 ${i + 1} 頁，共 ${l.boards.length} 頁`, src: fileUrl(b.f) }))))
+  }
+  const first = $('viewer').hidden
+  $('viewer').hidden = false
+  document.body.classList.add('noscroll')
+  if (first || vIndex() !== page - 1) vGo(page - 1, false)
+  vUpdate()
+  if (first) $('v-close').focus()
+}
+function closeViewer() {
+  if ($('viewer').hidden) return
+  $('viewer').hidden = true
+  $('viewer').classList.remove('zoom')
+  $('v-zoom').setAttribute('aria-pressed', 'false')
+  $('v-zoom').textContent = '放大'
+  document.body.classList.remove('noscroll')
+  vLesson = null
+}
+function leaveViewer() {
+  if (!vLesson) return
+  if (viewerPushed) return history.back()
+  location.replace(`#${vLesson.date}`)
+}
+$('v-close').addEventListener('click', leaveViewer)
+$('v-prev').addEventListener('click', () => vGo(vAt() - 1))
+$('v-next').addEventListener('click', () => vGo(vAt() + 1))
+$('v-zoom').addEventListener('click', () => {
+  const on = $('viewer').classList.toggle('zoom')
+  $('v-zoom').setAttribute('aria-pressed', String(on))
+  $('v-zoom').textContent = on ? '縮小' : '放大'
+})
+$('v-strip').addEventListener('scroll', () => requestAnimationFrame(() => { if (vWant === vIndex()) vWant = null; vUpdate() }), { passive: true })
+$('v-strip').addEventListener('pointerdown', () => { vWant = null }) // 手指自己滑的時候不照按鈕的目標算
+addEventListener('resize', () => { if (vLesson) vGo(Number(location.hash.split('/p')[1] ?? 1) - 1, false) })
+addEventListener('keydown', (e) => {
+  if ($('viewer').hidden) return
+  if (e.key === 'Escape') leaveViewer()
+  if (e.key === 'ArrowLeft') vGo(vAt() - 1)
+  if (e.key === 'ArrowRight') vGo(vAt() + 1)
+})
+// 在頁面裡點白板的那一頁：記下來，關掉檢視時回到原本的位置
+document.addEventListener('click', (e) => { if (e.target.closest?.('a.page, a.bcard')) viewerPushed = true })
+
+/** 照網址畫出畫面。回傳這次是不是換了畫面（要不要捲回最上面） */
+function render() {
+  const r = route()
+  $('name').textContent = data.name
+  $('course').textContent = data.course ?? ''
+  for (const v of ['lesson', 'list', 'boards']) {
+    $(`view-${v}`).hidden = v !== r.view
+    const on = v === r.view && (v !== 'lesson' || r.lesson === data.lessons[0])
+    on ? $(`tab-${v}`).setAttribute('aria-current', 'page') : $(`tab-${v}`).removeAttribute('aria-current')
+  }
+  const key = r.view === 'lesson' ? r.lesson.date : r.view
+  const changed = key !== shown
+  if (r.view === 'lesson') {
+    if (changed) renderLesson(r.lesson)
+    document.title = `${r.lesson.day} 上課紀錄`
+    r.page ? openViewer(r.lesson, r.page) : closeViewer()
+  } else {
+    closeViewer()
+    r.view === 'list' ? renderList() : renderBoards()
+    document.title = r.view === 'list' ? '上課紀錄' : '上課白板'
+  }
+  if ($('viewer').hidden) viewerPushed = false
+  shown = key
+  return changed
 }
 
 $('form').addEventListener('submit', async (e) => {
@@ -97,16 +235,17 @@ $('form').addEventListener('submit', async (e) => {
   $('go').textContent = '打開'
   if (err) return askCode(err)
   $('code').value = ''
+  shown = null
   render()
   show('app')
   scrollTo(0, 0)
 })
 $('out').addEventListener('click', () => { store.set(null); history.replaceState(null, '', location.pathname); $('code').value = ''; askCode() })
 addEventListener('hashchange', () => {
-  if (!data || location.hash === '#all') return
-  render()
+  if (!data) return
+  if (!render()) return
   scrollTo(0, 0)
-  $('lesson').querySelector('h1').focus({ preventScroll: true })
+  if ($('viewer').hidden) document.querySelector('.wrap:not([hidden]) h1')?.focus({ preventScroll: true })
 })
 // 檔案連結 6 小時過期：放著很久再回來就重新拿一次（也會看到新放上來的課）
 document.addEventListener('visibilitychange', async () => {
@@ -115,7 +254,7 @@ document.addEventListener('visibilitychange', async () => {
   const code = store.get()
   if (!code) return
   const err = await open(code)
-  if (!err) { render(); scrollTo(0, y) } else if (!store.get()) askCode(err)
+  if (!err) { shown = null; vLesson = null; render(); scrollTo(0, y) } else if (!store.get()) askCode(err)
 })
 ;(async () => {
   const code = store.get()

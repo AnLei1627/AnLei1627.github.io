@@ -24,7 +24,15 @@
 <p class="loading" id="loading" role="status" hidden>打開中…</p>
 <div id="app" hidden>
   <div class="top"><div><strong id="name"></strong><span id="course"></span></div><button class="link" id="out">換代碼</button></div>
-  <div class="wrap"><article id="lesson"></article><nav id="all" aria-label="所有上課紀錄"><h2>所有上課紀錄</h2><ol id="list"></ol></nav></div>
+  <nav class="tabs" aria-label="切換"><a id="tab-lesson" href="#">最新一堂</a><a id="tab-list" href="#list">上課紀錄</a><a id="tab-boards" href="#boards">白板</a></nav>
+  <div class="wrap" id="view-lesson"><article id="lesson"></article><nav id="all" aria-label="所有上課紀錄"><h2>所有上課紀錄</h2><ol id="list"></ol></nav></div>
+  <section class="wrap one" id="view-list" hidden><h1 class="t" tabindex="-1">上課紀錄</h1><p class="sub" id="list-sub"></p><ol class="cards" id="cards"></ol></section>
+  <section class="wrap one" id="view-boards" hidden><h1 class="t" tabindex="-1">白板</h1><p class="sub" id="boards-sub"></p><ol class="grid" id="grid"></ol></section>
+</div>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="上課白板" hidden>
+  <div class="vbar"><button class="vbtn" id="v-close" aria-label="關閉">✕</button><span id="v-title"></span><span class="vcount" id="v-count" aria-live="polite"></span><button class="vbtn" id="v-zoom" aria-pressed="false">放大</button></div>
+  <div class="vstrip" id="v-strip" tabindex="0"></div>
+  <button class="vnav prev" id="v-prev" aria-label="上一頁">‹</button><button class="vnav next" id="v-next" aria-label="下一頁">›</button>
 </div>
 <noscript>這個網頁需要開啟 JavaScript。</noscript>
 <script src="app.js"></script>
