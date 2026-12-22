@@ -87,6 +87,12 @@ nav [aria-current=page]{background:var(--soft);font-weight:600}
 .pn a:hover{background:var(--soft)}
 .pn .d{display:block;color:var(--accent);font-size:14px;font-weight:600}
 .pn .newer{text-align:right}
+/* 老師的學生清單 */
+a.link{display:inline-flex;align-items:center;text-decoration:none}
+.stu{grid-template-columns:1fr auto;align-items:center;padding:16px 8px}
+.sn strong{font-size:20px}.sn span{color:var(--muted);margin-left:10px;font-size:15px}
+.sl{display:block;font-size:16px;line-height:1.5}
+.stu .go{color:var(--muted);font-size:26px}
 /* 白板放大檢視 */
 .noscroll{overflow:hidden}
 .viewer{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#111;color:#fff}

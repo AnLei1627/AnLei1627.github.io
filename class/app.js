@@ -1,5 +1,6 @@
 // 學生上課紀錄（TutorBoard repo 的 class-cf/web，部署時複製到 github.io 的 class/）。
 // 這裡沒有任何學生資料：代碼對了，雲端（class-cf/src）才給內容。
+// 老師代碼進來先看到學生清單；選了學生，網址多 ?s=編號（重新整理、上一頁都照網址）。編號不是秘密：沒有老師代碼打不開。
 // 網址 # 後面：空白＝最新一堂、#2026-12-21＝那一堂、#2026-12-21/p3＝那一堂的白板第 3 頁（放大檢視）、#list＝所有上課紀錄、#boards＝所有白板
 const API = document.querySelector('meta[name=api]').content
 const KEY = 'class.code'
@@ -11,6 +12,8 @@ const store = {
 let data = null
 let shown = null // 目前畫出來的是哪一堂（同一堂開關白板檢視時不重畫）
 let viewerPushed = false // 白板檢視是在這個頁面裡點開的（關掉＝上一頁）
+
+const picked = new URLSearchParams(location.search).get('s') // 老師選的學生
 
 const el = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props)
@@ -24,7 +27,7 @@ const when = (l) => `${l.n ? `第 ${l.n} 堂・` : ''}${l.day}（${l.weekday}）
 const pages = (l) => l.boards?.length ?? 0
 
 function show(which) {
-  for (const id of ['gate', 'loading', 'app']) $(id).hidden = id !== which
+  for (const id of ['gate', 'loading', 'admin', 'app']) $(id).hidden = id !== which
 }
 
 function askCode(message = '') {
@@ -42,7 +45,7 @@ function askCode(message = '') {
 async function open(code) {
   let r
   try {
-    r = await fetch(`${API}/open`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) })
+    r = await fetch(`${API}/open`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, ...(picked ? { student: picked } : {}) }) })
   } catch {
     return '連不上，檢查網路後再試一次。'
   }
@@ -55,6 +58,30 @@ async function open(code) {
   data = await r.json()
   store.set(code)
   return null
+}
+
+/** 代碼對了 → 老師看學生清單，學生（或老師選好學生）看上課紀錄 */
+function enter() {
+  if (data.students) {
+    renderStudents()
+    return show('admin')
+  }
+  $('back').hidden = !data.admin
+  $('out').hidden = !!data.admin
+  shown = null
+  render()
+  show('app')
+}
+
+function renderStudents() {
+  document.title = '學生'
+  $('admin-sub').textContent = data.students.length ? `${data.students.length} 位，最近上課的在上面。點一位，看到的就是他打開的畫面。` : '還沒有學生上架。'
+  $('students').replaceChildren(...data.students.map((s) => el('li', {}, el('a', { className: 'card stu', href: `?s=${s.sid}` },
+    el('span', { className: 'cb' },
+      el('span', { className: 'sn' }, el('strong', { textContent: s.name }), el('span', { textContent: s.course ?? '' })),
+      s.last ? el('span', { className: 'sl' }, `最近 ${s.last.day}（${s.last.weekday}）　`, html('span', s.last.shortHtml)) : null,
+      el('span', { className: 'chips' }, chip(`${s.count} 堂`), s.boards ? chip(`${s.boards} 堂有白板`) : null)),
+    el('span', { className: 'go', ariaHidden: 'true', textContent: '›' })))))
 }
 
 /** 網址 # 後面 → 要看什麼 */
@@ -227,7 +254,7 @@ function render() {
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault()
   const code = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '')
-  if (code.length !== 8) return askCode(code ? '代碼是 8 個字，再看一次老師給你的代碼。' : '請輸入代碼。')
+  if (code.length !== 8 && code.length !== 16) return askCode(code ? '代碼是 8 個字，再看一次老師給你的代碼。' : '請輸入代碼。')
   $('go').disabled = true
   $('go').textContent = '打開中…'
   const err = await open(code)
@@ -235,26 +262,24 @@ $('form').addEventListener('submit', async (e) => {
   $('go').textContent = '打開'
   if (err) return askCode(err)
   $('code').value = ''
-  shown = null
-  render()
-  show('app')
+  enter()
   scrollTo(0, 0)
 })
-$('out').addEventListener('click', () => { store.set(null); history.replaceState(null, '', location.pathname); $('code').value = ''; askCode() })
+for (const id of ['out', 'admin-out']) $(id).addEventListener('click', () => { store.set(null); history.replaceState(null, '', location.pathname); $('code').value = ''; askCode() })
 addEventListener('hashchange', () => {
-  if (!data) return
+  if (!data?.lessons) return
   if (!render()) return
   scrollTo(0, 0)
   if ($('viewer').hidden) document.querySelector('.wrap:not([hidden]) h1')?.focus({ preventScroll: true })
 })
 // 檔案連結 6 小時過期：放著很久再回來就重新拿一次（也會看到新放上來的課）
 document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || !data || data.expires - Date.now() > 5 * 3600_000) return
+  if (document.hidden || !data?.lessons || data.expires - Date.now() > 5 * 3600_000) return
   const y = scrollY
   const code = store.get()
   if (!code) return
   const err = await open(code)
-  if (!err) { shown = null; vLesson = null; render(); scrollTo(0, y) } else if (!store.get()) askCode(err)
+  if (!err) { if (!data.lessons) return enter(); shown = null; vLesson = null; render(); scrollTo(0, y) } else if (!store.get()) askCode(err)
 })
 ;(async () => {
   const code = store.get()
@@ -262,6 +287,5 @@ document.addEventListener('visibilitychange', async () => {
   show('loading')
   const err = await open(code)
   if (err) return askCode(err)
-  render()
-  show('app')
+  enter()
 })()

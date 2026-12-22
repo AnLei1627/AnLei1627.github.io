@@ -16,14 +16,18 @@
   <p>輸入老師給你的代碼，看自己上過的課。</p>
   <form id="form" novalidate>
     <label for="code">代碼</label>
-    <input id="code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="14" aria-describedby="err">
+    <input id="code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" aria-describedby="err">
     <div class="err" id="err" role="alert"></div>
     <button class="btn" id="go">打開</button>
   </form>
 </main>
 <p class="loading" id="loading" role="status" hidden>打開中…</p>
+<div id="admin" hidden>
+  <div class="top"><div><strong>老師後台</strong></div><button class="link" id="admin-out">登出</button></div>
+  <section class="wrap one"><h1 class="t" tabindex="-1">學生</h1><p class="sub" id="admin-sub"></p><ol class="cards" id="students"></ol></section>
+</div>
 <div id="app" hidden>
-  <div class="top"><div><strong id="name"></strong><span id="course"></span></div><button class="link" id="out">換代碼</button></div>
+  <div class="top"><div><strong id="name"></strong><span id="course"></span></div><a class="link" id="back" href="./" hidden>換學生</a><button class="link" id="out">換代碼</button></div>
   <nav class="tabs" aria-label="切換"><a id="tab-lesson" href="#">最新一堂</a><a id="tab-list" href="#list">上課紀錄</a><a id="tab-boards" href="#boards">白板</a></nav>
   <div class="wrap" id="view-lesson"><article id="lesson"></article><nav id="all" aria-label="所有上課紀錄"><h2>所有上課紀錄</h2><ol id="list"></ol></nav></div>
   <section class="wrap one" id="view-list" hidden><h1 class="t" tabindex="-1">上課紀錄</h1><p class="sub" id="list-sub"></p><ol class="cards" id="cards"></ol></section>
