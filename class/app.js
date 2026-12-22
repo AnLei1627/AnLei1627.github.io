@@ -9,6 +9,50 @@ const store = {
   get: () => { try { return localStorage.getItem(KEY) } catch { return null } },
   set: (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY) } catch { /* 無痕模式：這次有效就好 */ } },
 }
+
+// 介面語言：學生的內容帶 lang（代碼.md 的「介面」欄，沒寫＝中文）。還沒輸入代碼時看上次的，沒有就看瀏覽器語言
+const ZH = {
+  records: '上課紀錄', intro: '輸入老師給你的代碼，看自己上過的課。', code: '代碼', open: '打開', opening: '打開中…',
+  latest: '最新一堂', boardsTab: '白板', out: '換代碼', tabs: '切換', all: '所有上課紀錄',
+  offline: '連不上，檢查網路後再試一次。', wrong: '代碼不對，再看一次老師給你的代碼。', empty: '請輸入代碼。', length: '代碼是 8 個字，再看一次老師給你的代碼。',
+  tooMany: (m) => `試太多次了，${m} 分鐘後再試。`, down: '現在打不開，等一下再試；還是不行就跟老師說。',
+  day: (l) => `${l.day}（${l.weekday}）`, nth: (n) => `第 ${n} 堂`, sep: '・',
+  boardChip: (n) => `白板 ${n} 頁`, points: '重點', homework: '作業', colon: '：', openHomework: '打開作業', next: '下次上課',
+  board: '上課白板', openPdf: '打開 PDF', savePdf: '下載 PDF', pdfName: (d) => `${d} 上課白板.pdf`, fix: '白板更正', hint: '點一頁可以放大，左右翻頁。',
+  pageAlt: (i, n) => `上課白板第 ${i} 頁，共 ${n} 頁`, noBoard: '白板還沒放上來', pointsTitle: '這堂的重點', noPoints: '重點還沒整理好',
+  older: '← 上一堂', newer: '下一堂 →', pn: '上一堂、下一堂', listSub: (n) => `共 ${n} 堂，新的在上面。`,
+  boardsSub: (n) => (n ? `${n} 堂有白板，點一下從第 1 頁開始看。` : '白板還沒放上來。'), nPages: (n) => `${n} 頁`,
+  vTitle: (d) => `${d} 白板`, docTitle: (d) => `${d} 上課紀錄`, close: '關閉', zoomIn: '放大', zoomOut: '縮小', prevPage: '上一頁', nextPage: '下一頁',
+}
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
+const WEEK = { 日: 'Sun', 一: 'Mon', 二: 'Tue', 三: 'Wed', 四: 'Thu', 五: 'Fri', 六: 'Sat' }
+const EN = {
+  records: 'Lessons', intro: 'Enter the code from your teacher to see your lessons.', code: 'Code', open: 'Open', opening: 'Opening…',
+  latest: 'Latest', boardsTab: 'Whiteboards', out: 'Change code', tabs: 'Sections', all: 'All lessons',
+  offline: 'No connection. Check your network and try again.', wrong: 'That code is not right. Check the code from your teacher.', empty: 'Enter your code.', length: 'The code has 8 characters. Check the code from your teacher.',
+  tooMany: (m) => `Too many tries. Try again in ${plural(m, 'minute')}.`, down: 'This page can’t open right now. Try again soon, or tell your teacher.',
+  day: (l) => `${WEEK[l.weekday] ?? ''} ${l.day}`.trim(), nth: (n) => `Lesson ${n}`, sep: ' · ',
+  boardChip: (n) => `Whiteboard: ${plural(n, 'page')}`, points: 'Key points', homework: 'Homework', colon: ': ', openHomework: 'Open homework', next: 'Next lesson',
+  board: 'Whiteboard', openPdf: 'Open PDF', savePdf: 'Download PDF', pdfName: (d) => `${d} whiteboard.pdf`, fix: 'Corrections', hint: 'Tap a page to make it bigger. Swipe to change pages.',
+  pageAlt: (i, n) => `Whiteboard page ${i} of ${n}`, noBoard: 'The whiteboard is not here yet.', pointsTitle: 'Key points', noPoints: 'The key points are not ready yet.',
+  older: '← Previous', newer: 'Next →', pn: 'Previous and next lesson', listSub: (n) => `${plural(n, 'lesson')}, newest first.`,
+  boardsSub: (n) => (n ? `${plural(n, 'lesson')} with a whiteboard. Tap one to start from page 1.` : 'No whiteboards yet.'), nPages: (n) => plural(n, 'page'),
+  vTitle: (d) => `${d} whiteboard`, docTitle: (d) => `${d} lesson`, close: 'Close', zoomIn: 'Zoom in', zoomOut: 'Zoom out', prevPage: 'Previous page', nextPage: 'Next page',
+}
+const LANG_KEY = 'class.lang'
+let T = ZH
+function setLang(lang) {
+  T = lang === 'en' ? EN : ZH
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant'
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = T[e.dataset.t]
+  for (const e of document.querySelectorAll('[data-tl]')) e.setAttribute('aria-label', T[e.dataset.tl])
+}
+function firstLang() {
+  let saved = null
+  try { saved = localStorage.getItem(LANG_KEY) } catch { /* 無痕模式 */ }
+  return saved ?? (/^zh/i.test(navigator.language || 'zh') ? 'zh' : 'en')
+}
+
 let data = null
 let shown = null // 目前畫出來的是哪一堂（同一堂開關白板檢視時不重畫）
 let viewerPushed = false // 白板檢視是在這個頁面裡點開的（關掉＝上一頁）
@@ -23,7 +67,7 @@ const el = (tag, props = {}, ...kids) => {
 // html 只來自老師自己的上架工具（class-cf/tools/publish.mjs）
 const html = (tag, s, props = {}) => el(tag, { ...props, innerHTML: s })
 const fileUrl = (name, dl) => `${API}/f/${data.token}/${name}${dl ? `?dl=${encodeURIComponent(dl)}` : ''}`
-const when = (l) => `${l.n ? `第 ${l.n} 堂・` : ''}${l.day}（${l.weekday}）`
+const when = (l) => `${l.n ? `${T.nth(l.n)}${T.sep}` : ''}${T.day(l)}`
 const pages = (l) => l.boards?.length ?? 0
 
 function show(which) {
@@ -35,7 +79,7 @@ function askCode(message = '') {
   shown = null
   $('viewer').hidden = true
   document.body.classList.remove('noscroll')
-  document.title = '上課紀錄'
+  document.title = T.records
   $('err').textContent = message
   $('code').setAttribute('aria-invalid', String(!!message))
   show('gate')
@@ -47,16 +91,20 @@ async function open(code) {
   try {
     r = await fetch(`${API}/open`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, ...(picked ? { student: picked } : {}) }) })
   } catch {
-    return '連不上，檢查網路後再試一次。'
+    return T.offline
   }
-  if (r.status === 401) { store.set(null); return '代碼不對，再看一次老師給你的代碼。' }
+  if (r.status === 401) { store.set(null); return T.wrong }
   if (r.status === 429) {
     const { retryMs } = await r.json().catch(() => ({}))
-    return `試太多次了，${Math.max(1, Math.ceil((retryMs ?? 900000) / 60000))} 分鐘後再試。`
+    return T.tooMany(Math.max(1, Math.ceil((retryMs ?? 900000) / 60000)))
   }
-  if (!r.ok) return '現在打不開，等一下再試；還是不行就跟老師說。'
+  if (!r.ok) return T.down
   data = await r.json()
   store.set(code)
+  const lang = data.lang === 'en' ? 'en' : 'zh'
+  // 老師看學生的畫面時不記：老師自己的輸入代碼頁還是中文
+  if (!data.admin) try { localStorage.setItem(LANG_KEY, lang) } catch { /* 無痕模式 */ }
+  setLang(lang)
   return null
 }
 
@@ -96,7 +144,7 @@ function route() {
 }
 
 const chip = (text) => el('span', { className: 'chip', textContent: text })
-const chips = (l) => [pages(l) ? chip(`白板 ${pages(l)} 頁`) : null, l.pointsHtml ? chip('重點') : null, l.homework ? chip('作業') : null]
+const chips = (l) => [pages(l) ? chip(T.boardChip(pages(l))) : null, l.pointsHtml ? chip(T.points) : null, l.homework ? chip(T.homework) : null]
 
 function renderLesson(l) {
   $('list').replaceChildren(...data.lessons.map((x) => {
@@ -108,52 +156,52 @@ function renderLesson(l) {
   const out = [el('header', {},
     el('p', { className: 'when', textContent: when(l) }),
     html('h1', l.titleHtml, { className: 't', tabIndex: -1 }),
-    el('p', { className: 'chips' }, pages(l) ? jump(`白板 ${pages(l)} 頁`, 'sec-board') : null, l.pointsHtml ? jump('重點', 'sec-points') : null, l.nextHtml ? jump('下次上課', 'sec-next') : null))]
+    el('p', { className: 'chips' }, pages(l) ? jump(T.boardChip(pages(l)), 'sec-board') : null, l.pointsHtml ? jump(T.points, 'sec-points') : null, l.nextHtml ? jump(T.next, 'sec-next') : null))]
   if (l.homework) out.push(el('section', { className: 'hw' },
-    el('div', {}, el('p', {}, el('strong', { textContent: `作業${l.homework.title ? `：${l.homework.title}` : ''}` })),
+    el('div', {}, el('p', {}, el('strong', { textContent: `${T.homework}${l.homework.title ? `${T.colon}${l.homework.title}` : ''}` })),
       l.homework.note ? el('p', { className: 's', textContent: l.homework.note }) : null),
-    el('a', { className: 'btn', href: l.homework.url, target: '_blank', rel: 'noopener', textContent: '打開作業' })))
+    el('a', { className: 'btn', href: l.homework.url, target: '_blank', rel: 'noopener', textContent: T.openHomework })))
 
-  out.push(el('h2', { id: 'sec-board', textContent: '上課白板' }))
+  out.push(el('h2', { id: 'sec-board', textContent: T.board }))
   if (l.pdf) out.push(el('p', { className: 'row' },
-    el('a', { className: 'btn', href: fileUrl(l.pdf), target: '_blank', rel: 'noopener', textContent: '打開 PDF' }),
-    el('a', { className: 'btn second', href: fileUrl(l.pdf, `${l.date} 上課白板.pdf`), textContent: '下載 PDF' })))
-  if (l.fixHtml) out.push(el('div', { className: 'fix' }, el('strong', { textContent: '白板更正' }), html('div', l.fixHtml, { className: 'md' })))
+    el('a', { className: 'btn', href: fileUrl(l.pdf), target: '_blank', rel: 'noopener', textContent: T.openPdf }),
+    el('a', { className: 'btn second', href: fileUrl(l.pdf, T.pdfName(l.date)), textContent: T.savePdf })))
+  if (l.fixHtml) out.push(el('div', { className: 'fix' }, el('strong', { textContent: T.fix }), html('div', l.fixHtml, { className: 'md' })))
   if (pages(l)) {
-    out.push(el('p', { className: 'hint', textContent: '點一頁可以放大，左右翻頁。' }))
+    out.push(el('p', { className: 'hint', textContent: T.hint }))
     out.push(...l.boards.map((b, i) => el('a', { className: 'page', href: `#${l.date}/p${i + 1}` },
-      el('img', { loading: i ? 'lazy' : 'eager', width: b.w, height: b.h, alt: `上課白板第 ${i + 1} 頁，共 ${l.boards.length} 頁`, src: fileUrl(b.f) }),
+      el('img', { loading: i ? 'lazy' : 'eager', width: b.w, height: b.h, alt: T.pageAlt(i + 1, l.boards.length), src: fileUrl(b.f) }),
       el('span', { className: 'pno', textContent: `${i + 1} / ${l.boards.length}` }))))
   }
-  if (!l.pdf && !pages(l)) out.push(el('div', { className: 'none', textContent: l.noBoard ?? '白板還沒放上來' }))
+  if (!l.pdf && !pages(l)) out.push(el('div', { className: 'none', textContent: l.noBoard ?? T.noBoard }))
 
-  out.push(el('h2', { id: 'sec-points', textContent: '這堂的重點' }))
-  out.push(l.pointsHtml ? html('div', l.pointsHtml, { className: 'md' }) : el('div', { className: 'none', textContent: '重點還沒整理好' }))
-  if (l.nextHtml) out.push(el('h2', { id: 'sec-next', textContent: `下次上課${l.nextWhen ? `：${l.nextWhen}` : ''}` }), html('div', l.nextHtml, { className: 'md' }))
+  out.push(el('h2', { id: 'sec-points', textContent: T.pointsTitle }))
+  out.push(l.pointsHtml ? html('div', l.pointsHtml, { className: 'md' }) : el('div', { className: 'none', textContent: T.noPoints }))
+  if (l.nextHtml) out.push(el('h2', { id: 'sec-next', textContent: `${T.next}${l.nextWhen ? `${T.colon}${l.nextWhen}` : ''}` }), html('div', l.nextHtml, { className: 'md' }))
 
   // 上一堂、下一堂（lessons 是新的在前面）
   const i = data.lessons.indexOf(l)
-  const side = (x, label, cls) => x ? el('a', { className: cls, href: `#${x.date}` }, el('span', { className: 'd', textContent: `${label}・${x.day}` }), html('span', x.shortHtml)) : el('span', {})
-  if (data.lessons.length > 1) out.push(el('nav', { className: 'pn', ariaLabel: '上一堂、下一堂' }, side(data.lessons[i + 1], '← 上一堂', 'older'), side(data.lessons[i - 1], '下一堂 →', 'newer')))
+  const side = (x, label, cls) => x ? el('a', { className: cls, href: `#${x.date}` }, el('span', { className: 'd', textContent: `${label}${T.sep}${x.day}` }), html('span', x.shortHtml)) : el('span', {})
+  if (data.lessons.length > 1) out.push(el('nav', { className: 'pn', ariaLabel: T.pn }, side(data.lessons[i + 1], T.older, 'older'), side(data.lessons[i - 1], T.newer, 'newer')))
   $('lesson').replaceChildren(...out)
   for (const im of $('lesson').querySelectorAll('img[data-file]')) im.src = fileUrl(im.dataset.file)
 }
 
 function renderList() {
-  $('list-sub').textContent = `共 ${data.lessons.length} 堂，新的在上面。`
+  $('list-sub').textContent = T.listSub(data.lessons.length)
   $('cards').replaceChildren(...data.lessons.map((l) => el('li', {}, el('a', { className: 'card', href: `#${l.date}` },
-    el('span', { className: 'cd' }, el('strong', { textContent: l.day }), el('span', { textContent: `（${l.weekday}）` })),
-    el('span', { className: 'cb' }, html('span', l.titleHtml, { className: 'ct' }), el('span', { className: 'chips' }, l.n ? chip(`第 ${l.n} 堂`) : null, ...chips(l)))))))
+    el('span', { className: 'cd' }, el('strong', { textContent: l.day }), el('span', { textContent: T === EN ? WEEK[l.weekday] : `（${l.weekday}）` })),
+    el('span', { className: 'cb' }, html('span', l.titleHtml, { className: 'ct' }), el('span', { className: 'chips' }, l.n ? chip(T.nth(l.n)) : null, ...chips(l)))))))
 }
 
 function renderBoards() {
   const has = data.lessons.filter(pages)
-  $('boards-sub').textContent = has.length ? `${has.length} 堂有白板，點一下從第 1 頁開始看。` : '白板還沒放上來。'
+  $('boards-sub').textContent = T.boardsSub(has.length)
   $('grid').replaceChildren(...has.map((l, i) => {
     const t = l.thumb ?? l.boards[0]
     return el('li', {}, el('a', { className: 'bcard', href: `#${l.date}/p1` },
       el('span', { className: 'thumb' }, el('img', { loading: i < 4 ? 'eager' : 'lazy', width: t.w, height: t.h, alt: '', src: fileUrl(t.f) })),
-      el('span', { className: 'bd', textContent: `${l.day}（${l.weekday}）・${pages(l)} 頁` }), html('span', l.shortHtml, { className: 'bt' })))
+      el('span', { className: 'bd', textContent: `${T.day(l)}${T.sep}${T.nPages(pages(l))}` }), html('span', l.shortHtml, { className: 'bt' })))
   }))
 }
 
@@ -180,9 +228,9 @@ function vGo(i, smooth = true) {
 function openViewer(l, page) {
   if (vLesson !== l) {
     vLesson = l
-    $('v-title').textContent = `${l.day} 白板`
+    $('v-title').textContent = T.vTitle(l.day)
     $('v-strip').replaceChildren(...l.boards.map((b, i) => el('div', { className: 'vp' },
-      el('img', { loading: Math.abs(i - (page - 1)) <= 1 ? 'eager' : 'lazy', width: b.w, height: b.h, alt: `上課白板第 ${i + 1} 頁，共 ${l.boards.length} 頁`, src: fileUrl(b.f) }))))
+      el('img', { loading: Math.abs(i - (page - 1)) <= 1 ? 'eager' : 'lazy', width: b.w, height: b.h, alt: T.pageAlt(i + 1, l.boards.length), src: fileUrl(b.f) }))))
   }
   const first = $('viewer').hidden
   $('viewer').hidden = false
@@ -196,7 +244,7 @@ function closeViewer() {
   $('viewer').hidden = true
   $('viewer').classList.remove('zoom')
   $('v-zoom').setAttribute('aria-pressed', 'false')
-  $('v-zoom').textContent = '放大'
+  $('v-zoom').textContent = T.zoomIn
   document.body.classList.remove('noscroll')
   vLesson = null
 }
@@ -211,7 +259,7 @@ $('v-next').addEventListener('click', () => vGo(vAt() + 1))
 $('v-zoom').addEventListener('click', () => {
   const on = $('viewer').classList.toggle('zoom')
   $('v-zoom').setAttribute('aria-pressed', String(on))
-  $('v-zoom').textContent = on ? '縮小' : '放大'
+  $('v-zoom').textContent = on ? T.zoomOut : T.zoomIn
 })
 $('v-strip').addEventListener('scroll', () => requestAnimationFrame(() => { if (vWant === vIndex()) vWant = null; vUpdate() }), { passive: true })
 $('v-strip').addEventListener('pointerdown', () => { vWant = null }) // 手指自己滑的時候不照按鈕的目標算
@@ -239,12 +287,12 @@ function render() {
   const changed = key !== shown
   if (r.view === 'lesson') {
     if (changed) renderLesson(r.lesson)
-    document.title = `${r.lesson.day} 上課紀錄`
+    document.title = T.docTitle(r.lesson.day)
     r.page ? openViewer(r.lesson, r.page) : closeViewer()
   } else {
     closeViewer()
     r.view === 'list' ? renderList() : renderBoards()
-    document.title = r.view === 'list' ? '上課紀錄' : '上課白板'
+    document.title = r.view === 'list' ? T.records : T.board
   }
   if ($('viewer').hidden) viewerPushed = false
   shown = key
@@ -254,12 +302,12 @@ function render() {
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault()
   const code = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '')
-  if (code.length !== 8 && code.length !== 16) return askCode(code ? '代碼是 8 個字，再看一次老師給你的代碼。' : '請輸入代碼。')
+  if (code.length !== 8 && code.length !== 16) return askCode(code ? T.length : T.empty)
   $('go').disabled = true
-  $('go').textContent = '打開中…'
+  $('go').textContent = T.opening
   const err = await open(code)
   $('go').disabled = false
-  $('go').textContent = '打開'
+  $('go').textContent = T.open
   if (err) return askCode(err)
   $('code').value = ''
   enter()
@@ -282,6 +330,7 @@ document.addEventListener('visibilitychange', async () => {
   if (!err) { if (!data.lessons) return enter(); shown = null; vLesson = null; render(); scrollTo(0, y) } else if (!store.get()) askCode(err)
 })
 ;(async () => {
+  setLang(firstLang())
   const code = store.get()
   if (!code) return askCode()
   show('loading')
