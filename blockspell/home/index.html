@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Home build kit</title>
+<meta name="claude:search" content="A classroom game about rebuilding an apartment entrance and courtyard in Minecraft. It has three stages: short maths missions about scale, slope, octagons, parabolas and remainders with a find-the-change game; a measuring duel where you guess each length, measure it and see whether you or the AI was closer; and a site plan where you move, turn and mirror parts on a lot. A 3D block preview lets you orbit or walk through the model, and you can download a WorldEdit schematic. Looks like an architect's drawing sheet with a voxel model.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an architect's sheet. The drawing fills the left, a title block sits in its corner, schedules run down the right.
+   The three numbered tabs are the order of one lesson. */
+:root{
+  --paper:#eceef3; --card:#fbfbfd; --ink:#1a1d29; --muted:#596076; --line:#cdd2de;
+  --tile:#4f5a86; --tile-soft:#e2e6f1; --lamp:#e2a900; --lamp-soft:#fff3c4; --est:#9c4a0b; --ok:#1c7446; --bad:#a3262b;
+  --sky:#dde4f0; --gridline:#c3cad9;
+  --display:"Barlow Condensed","Noto Sans TC",sans-serif;
+  --body:"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#13151c; --card:#1b1e28; --ink:#e8eaf2; --muted:#9aa2b8; --line:#323747;
+  --tile:#9aa6d6; --tile-soft:#262b3c; --lamp:#f3c12b; --lamp-soft:#3a3113; --est:#f0a25c; --ok:#63c48d; --bad:#ef8a8a;
+  --sky:#1b2030; --gridline:#2c3345; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#13151c; --card:#1b1e28; --ink:#e8eaf2; --muted:#9aa2b8; --line:#323747;
+  --tile:#9aa6d6; --tile-soft:#262b3c; --lamp:#f3c12b; --lamp-soft:#3a3113; --est:#f0a25c; --ok:#63c48d; --bad:#ef8a8a;
+  --sky:#1b2030; --gridline:#2c3345; color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--body);-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.zh{font-family:"Noto Sans TC",var(--body)}
+.wrap{max-width:1360px;margin:0 auto;padding:18px 16px 40px}
+
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:14px}
+.top h1{font:700 clamp(30px,4.6vw,46px)/1 var(--display);letter-spacing:.01em;text-transform:uppercase;margin:0}
+.top h1 .zh{font-weight:700;font-size:.62em;letter-spacing:.06em;color:var(--tile);margin-left:.35em;text-transform:none}
+.top p{margin:0;color:var(--muted);max-width:62ch}
+
+.sheet{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:16px;align-items:start}
+@media (max-width:980px){.sheet{grid-template-columns:minmax(0,1fr)}}
+
+/* drawing */
+.stage{position:sticky;top:10px;height:clamp(380px,82vh,860px);border:1.5px solid var(--ink);background:
+  linear-gradient(var(--gridline) 1px,transparent 1px) 0 0/100% 32px,
+  linear-gradient(90deg,var(--gridline) 1px,transparent 1px) 0 0/32px 100%,var(--sky);overflow:hidden}
+@media (max-width:980px){.stage{position:relative;top:0;height:clamp(340px,62vh,560px)}}
+#view{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+.tools{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px)}
+.tools button,.step button,.pad button{border:1.5px solid var(--ink);background:var(--card);padding:5px 10px;font:600 13px/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase}
+.tools button:hover,.step button:hover{background:var(--lamp-soft)}
+.tools button[aria-pressed="true"]{background:var(--lamp);color:#221a00}
+.tools .gap{width:8px}
+.titleblock{position:absolute;right:-1.5px;bottom:-1.5px;display:grid;grid-template-columns:auto auto;border:1.5px solid var(--ink);background:var(--card);max-width:calc(100% - 16px)}
+.titleblock>div{padding:6px 10px 7px;border-top:1px solid var(--line);border-left:1px solid var(--line);min-width:0}
+.titleblock .wide{grid-column:1/-1;border-top:0}
+.titleblock small{display:block;font:600 10.5px/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.titleblock strong{font:600 20px/1.15 var(--display);letter-spacing:.02em}
+.titleblock .mono{font:500 13px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:30px;height:30px;padding:0;font-size:18px}
+.step button:disabled{opacity:.35;cursor:default;background:var(--card)}
+.step output{font:500 13px/1.2 var(--mono);white-space:nowrap}
+.hint{position:absolute;left:10px;bottom:10px;margin:0;font:500 11.5px/1.35 var(--mono);color:var(--muted);max-width:40%}
+.tag{position:absolute;transform:translate(-50%,-130%);background:var(--lamp);color:#221a00;font:600 12px/1 var(--mono);padding:4px 6px;white-space:nowrap;pointer-events:none}
+.stage.walking .hint{left:172px}
+.pad{position:absolute;left:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:4px}
+.pad button{padding:0;font-size:18px;touch-action:none;user-select:none}
+.pad .f{grid-column:2;grid-row:1}.pad .tl{grid-column:1;grid-row:2}.pad .b{grid-column:2;grid-row:2}.pad .tr{grid-column:3;grid-row:2}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
+@media (max-width:620px){.hint{display:none}
+  .stage{height:auto}#view{height:clamp(300px,54vh,460px)}
+  .titleblock{position:static;max-width:none;border-width:1.5px 0 0;grid-template-columns:1fr 1fr}
+  .pad{bottom:auto;top:calc(clamp(300px,54vh,460px) - 108px)}}
+
+/* schedules */
+.panel{display:grid;gap:16px;min-width:0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--ink);background:var(--card)}
+.tabs button{border:0;border-left:1.5px solid var(--ink);background:none;padding:8px 6px 9px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:0 8px;align-items:center;min-width:0}
+.tabs button:first-child{border-left:0}
+.tabs button i{grid-row:1/3;font:700 30px/1 var(--display);font-style:normal;color:var(--muted)}
+.tabs button b{font:700 15px/1.2 var(--display);letter-spacing:.1em;text-transform:uppercase}
+.tabs button span{font:500 12.5px/1.2 "Noto Sans TC",var(--body);color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--card)}
+.tabs button[aria-selected="true"] i,.tabs button[aria-selected="true"] span{color:inherit;opacity:.8}
+.pane{display:grid;gap:16px;min-width:0}
+.block{background:var(--card);border:1.5px solid var(--ink);padding:12px 14px 14px;min-width:0}
+.block>h2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);
+  font:700 17px/1.1 var(--display);letter-spacing:.12em;text-transform:uppercase}
+.block>h2 .zh{white-space:nowrap;font-size:13px;letter-spacing:.08em;color:var(--muted);font-weight:500;text-transform:none}
+.note{margin:10px 0 0;color:var(--muted);font-size:13.5px}
+.btn{border:1.5px solid var(--ink);padding:7px 12px;font:700 14px/1.1 var(--display);letter-spacing:.1em;text-transform:uppercase;background:var(--card)}
+.btn.main{background:var(--lamp);color:#221a00;border-color:#221a00}
+.btn:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.4;cursor:default}
+.linkish{border:0;background:none;padding:0;color:var(--tile);text-decoration:underline;font-size:13px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* missions */
+.dots{display:flex;flex-wrap:wrap;gap:5px}
+.dots button{width:30px;height:30px;border:1.5px solid var(--line);background:none;font:600 13px/1 var(--mono);padding:0}
+.dots button.done{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.dots button[aria-current="true"]{border-color:var(--ink);box-shadow:inset 0 -4px 0 var(--lamp)}
+.dots button.star{width:auto;padding:0 8px;font:700 13px/1 var(--display);letter-spacing:.1em;text-transform:uppercase}
+.mhead{margin:14px 0 6px;font:700 22px/1.15 var(--display);letter-spacing:.02em}
+.mhead .zh{font-size:16px;color:var(--tile);margin-left:.4em}
+.mq{margin:0 0 12px;font-size:15.5px;max-width:58ch}
+.answer{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.answer input[type=number]{width:120px;padding:7px 8px;border:1.5px solid var(--ink);background:var(--paper);font:600 16px/1 var(--mono)}
+.answer em{font:normal 13px/1 var(--mono);color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.opts button{border:1.5px solid var(--line);background:none;padding:9px 10px;text-align:left;font:500 14.5px/1.3 var(--mono)}
+.opts button:hover{border-color:var(--tile)}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opts button.wrong{border-color:var(--bad);color:var(--bad)}
+.opts button b{display:block;font:500 14px/1.3 "Noto Sans TC",var(--body)}
+.opts button span{display:block;font:400 12px/1.3 var(--body);color:var(--muted)}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-bottom:8px}
+.ctl label{grid-column:1/-1;font-size:13.5px}
+.ctl label .zh{color:var(--muted);margin-left:.4em}
+.ctl input[type=range]{width:100%;accent-color:var(--tile)}
+.ctl output{font:600 14px/1 var(--mono);min-width:64px;text-align:right}
+.read{font:500 14px/1.5 var(--mono);background:var(--tile-soft);border-left:4px solid var(--lamp);padding:7px 10px;margin:4px 0 12px;overflow-x:auto;white-space:nowrap}
+.fb{min-height:1.5em;margin:10px 0 0;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.why{margin:6px 0 0;padding:8px 10px;border:1px solid var(--line);font-size:14px;max-width:60ch}
+.seg{display:inline-grid;grid-auto-flow:column;border:1.5px solid var(--ink);margin-bottom:12px}
+.seg button{border:0;background:none;padding:7px 12px;font:700 13.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.score{font:600 13px/1 var(--mono);color:var(--muted);letter-spacing:0;text-transform:none;white-space:nowrap}
+
+/* parts and rules */
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.parts button{display:grid;grid-template-columns:1fr auto;gap:0 6px;text-align:left;border:1.5px solid var(--line);background:transparent;padding:7px 9px;min-width:0}
+.parts button:hover{border-color:var(--tile)}
+.parts button b{font:700 15px/1.25 "Noto Sans TC",var(--body);grid-column:1}
+.parts button span{font-size:12.5px;color:var(--muted);grid-column:1}
+.parts button i{grid-column:2;grid-row:1/3;align-self:start;font:600 10px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:var(--muted);border:1px solid var(--line);padding:3px 4px}
+.parts button[aria-pressed="true"]{background:var(--tile);border-color:var(--tile);color:var(--card)}
+.parts button[aria-pressed="true"] span,.parts button[aria-pressed="true"] i{color:inherit;border-color:currentColor;opacity:.85}
+.rule+.rule{margin-top:14px}
+.rule h3{margin:0 0 5px;font:600 14px/1.3 var(--body)}
+.rule h3 .zh{color:var(--muted);font-weight:500;margin-left:.5em}
+.rule .f{font:500 15.5px/1.55 var(--mono);background:var(--tile-soft);border-left:4px solid var(--lamp);padding:8px 10px;overflow-x:auto;white-space:nowrap}
+.rule .f .n,.rule p .n{font-weight:600;box-shadow:inset 0 -.42em 0 var(--lamp-soft)}
+.rule p{margin:6px 0 0;font-size:13.5px;color:var(--muted);max-width:60ch}
+
+/* measuring duel */
+.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;margin-bottom:6px}
+.duel div{display:grid;gap:2px}
+.duel div:last-child{text-align:right}
+.duel small{font:600 10.5px/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.duel strong{font:700 40px/1 var(--display);font-variant-numeric:tabular-nums}
+.duel i{font:700 16px/2 var(--display);font-style:normal;color:var(--muted)}
+.mrow{border-top:1px solid var(--line);padding:8px 0}
+.mrow .what b{font:500 14px/1.3 "Noto Sans TC",var(--body)}
+.mrow .what span{font-size:12px;color:var(--muted);margin-left:.5em}
+.mrow .nums{display:grid;grid-template-columns:96px 1fr 1fr auto;gap:8px;align-items:end;margin-top:4px}
+.mrow label{display:grid;gap:2px;font:600 10px/1.2 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);min-width:0}
+.mrow .ai{font:600 14px/26px var(--mono);color:var(--est);white-space:nowrap}
+.mrow input{width:100%;min-width:0;padding:5px 6px;border:1.5px solid var(--line);background:var(--paper);font:500 13.5px/1 var(--mono)}
+.mrow.measured input.m{border-color:var(--ok)}
+.chip{display:inline-block;font:600 10.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;padding:5px 5px;white-space:nowrap;min-width:74px;text-align:center;
+  color:var(--est);background:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--est) 16%,transparent) 4px 6px);border:1px solid currentColor}
+.mrow.measured .chip{background:none;color:var(--muted)}
+.mrow.you .chip{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.mrow.ai-won .chip{color:var(--bad);background:none}
+
+/* site plan */
+.adds{display:flex;flex-wrap:wrap;gap:6px}
+.adds button{border:1.5px solid var(--line);background:none;padding:5px 9px;font:500 13.5px/1.3 "Noto Sans TC",var(--body)}
+.adds button:hover{border-color:var(--tile)}
+.selcard{border:1.5px solid var(--lamp);padding:10px;margin-top:12px;display:grid;gap:10px}
+.selcard h3{margin:0;font:700 18px/1.1 var(--display);letter-spacing:.04em}
+.selcard h3 .zh{font-size:14px;color:var(--tile);margin-left:.4em}
+.xy{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font:500 13.5px/1 var(--mono)}
+.xy input{width:64px;padding:5px 6px;border:1.5px solid var(--line);background:var(--paper);font:600 14px/1 var(--mono)}
+.nudge{display:inline-grid;grid-template-columns:repeat(4,32px);gap:4px}
+.nudge button,.acts button{border:1.5px solid var(--ink);background:var(--card);height:32px;padding:0 9px;font:600 13px/1 var(--display);letter-spacing:.08em;text-transform:uppercase}
+.nudge button{padding:0;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.items{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.items button{border:1px solid var(--line);background:none;padding:4px 7px;font:500 12px/1.2 var(--mono)}
+.items button[aria-pressed="true"]{border-color:var(--lamp);box-shadow:inset 0 -3px 0 var(--lamp)}
+.lot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px}
+.lot input[type=number]{width:60px;padding:4px 6px;border:1.5px solid var(--line);background:var(--paper);font:500 13.5px/1 var(--mono)}
+
+/* class bar: the student sees a way to join, the teacher sees the room, the student's progress and the notes */
+.cbar{border-color:var(--tile)}
+.cbar form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.cbar label{display:grid;gap:2px;font:600 10.5px/1.2 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.cbar input[type=text],.cbar input[type=password]{width:120px;padding:6px 8px;border:1.5px solid var(--line);background:var(--paper);font:600 15px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.cbar input[type=password]{width:230px;text-transform:none}
+.ccode{font:700 22px/1.2 var(--mono);letter-spacing:.06em;margin:0}
+.cstate{margin:4px 0 8px;font-size:13.5px;color:var(--muted)}
+.cstate.ok{color:var(--ok)}.cstate.bad{color:var(--bad)}
+.cmsg{min-height:1.2em;margin:6px 0 0;font-size:13px;color:var(--bad)}
+#tTools{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+#tStudent{margin:0 0 8px;font-weight:600}
+#tNotes{font:400 14px/1.6 "Noto Sans TC",var(--body);background:var(--lamp-soft);border-left:4px solid var(--lamp);padding:8px 12px}
+#tNotes p{margin:0 0 4px}#tNotes ul{margin:4px 0 0;padding-left:18px}#tNotes .tAns{font-size:16px}
+.cbar details{margin-top:10px}
+#status{min-height:1.4em;margin:8px 0 0;font-size:13.5px;color:var(--tile)}
+ol.how{margin:10px 0 0;padding-left:20px;font-size:13.5px}
+ol.how li+li{margin-top:4px}
+code{font:500 12.5px/1.4 var(--mono);background:var(--tile-soft);padding:1px 4px}
+details{margin-top:10px}
+summary{cursor:pointer;font-size:13.5px;color:var(--tile)}
+#cmds{width:100%;height:150px;margin-top:8px;border:1.5px solid var(--line);background:var(--paper);font:400 12px/1.45 var(--mono);padding:8px;resize:vertical;white-space:pre;overflow:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Home build kit<span class="zh">家門零件包</span></h1>
+    <p>Rebuild the entrance and the courtyard block by block. Answer first, measure second, then lay out the site and take it into Minecraft.</p>
+  </header>
+
+  <div class="sheet">
+    <section class="stage" aria-label="3D drawing">
+      <canvas id="view" tabindex="0" aria-label="Block model. Drag to turn, scroll to zoom. In walk mode use W A S D or the arrow keys."></canvas>
+      <div class="tools">
+        <button type="button" id="vCorner">Corner</button>
+        <button type="button" id="vFront">Front</button>
+        <button type="button" id="vSide">Side</button>
+        <button type="button" id="vTop">Plan</button>
+        <span class="gap"></span>
+        <button type="button" id="vCut" aria-pressed="false">Section</button>
+        <button type="button" id="vWalk" aria-pressed="false">Walk in</button>
+        <button type="button" id="vPic" hidden>Save picture</button>
+      </div>
+      <p class="hint" id="hint"></p>
+      <div class="tag" id="tag" hidden></div>
+      <div class="pad" id="pad" hidden>
+        <button type="button" class="f" data-k="f" aria-label="Walk forward">▲</button>
+        <button type="button" class="tl" data-k="tl" aria-label="Turn left">↶</button>
+        <button type="button" class="b" data-k="b" aria-label="Walk back">▼</button>
+        <button type="button" class="tr" data-k="tr" aria-label="Turn right">↷</button>
+      </div>
+      <div class="titleblock">
+        <div class="wide"><small>Drawing</small><strong id="tbName">–</strong></div>
+        <div><small>Scale</small>
+          <div class="step">
+            <button type="button" id="scaleDown" aria-label="Fewer blocks per metre">−</button>
+            <output id="scaleOut">–</output>
+            <button type="button" id="scaleUp" aria-label="More blocks per metre">+</button>
+          </div>
+        </div>
+        <div><small>Size (x · y · z)</small><span class="mono" id="tbSize">–</span></div>
+        <div><small>Blocks</small><span class="mono" id="tbCount">–</span></div>
+        <div><small>Drawn from</small><span class="mono" id="tbSrc">–</span></div>
+      </div>
+    </section>
+
+    <div class="panel">
+      <section class="block cbar" id="classBar" hidden>
+        <h2><span id="cTitle">Class</span> <button type="button" class="linkish" id="tOut" hidden>Leave teacher view</button></h2>
+        <button type="button" class="btn main" id="cStart" hidden>Start a class</button>
+        <form id="cJoin" hidden>
+          <label>Room code <input type="text" id="cRoom" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+          <label>PIN <input type="text" id="cPin" maxlength="6" inputmode="numeric" autocomplete="off"></label>
+          <button type="submit" class="btn">Join class</button>
+        </form>
+        <p class="cmsg" id="cMsg" role="status"></p>
+        <div id="cLive" hidden>
+          <p class="ccode" id="cCode"></p>
+          <p class="cstate" id="cState" role="status"></p>
+          <div class="row2">
+            <button type="button" class="btn" id="cBring" hidden>Bring the student here</button>
+            <button type="button" class="linkish" id="cLeave">Leave the class</button>
+          </div>
+        </div>
+        <div id="tTools" hidden>
+          <p id="tStudent"></p>
+          <label style="display:block;margin-bottom:8px;font:400 13.5px/1.4 var(--body);letter-spacing:0;text-transform:none;color:var(--ink)"><input type="checkbox" id="tFollow" checked> Follow the student's screen</label>
+          <div id="tNotes"></div>
+        </div>
+        <details id="tBox">
+          <summary>Teacher</summary>
+          <form id="tForm" style="margin-top:8px">
+            <label>Teacher password <input type="password" id="tPass" autocomplete="off"></label>
+            <button type="submit" class="btn">Open</button>
+          </form>
+          <p class="cmsg" id="tMsg" role="status"></p>
+        </details>
+      </section>
+
+      <div class="tabs" role="tablist" aria-label="Stages of the lesson">
+        <button type="button" role="tab" id="t-missions" aria-controls="p-missions"><i>1</i><b>Missions</b><span>任務</span></button>
+        <button type="button" role="tab" id="t-measure" aria-controls="p-measure"><i>2</i><b>Measure</b><span>量測對決</span></button>
+        <button type="button" role="tab" id="t-site" aria-controls="p-site"><i>3</i><b>Site plan</b><span>平面圖</span></button>
+      </div>
+
+      <div class="pane" id="p-missions" role="tabpanel" aria-labelledby="t-missions">
+        <section class="block">
+          <h2>Missions <span class="zh">先想再量</span> <span class="score" id="mScore"></span></h2>
+          <div class="dots" id="dots"></div>
+          <div id="mission"></div>
+        </section>
+      </div>
+
+      <div class="pane" id="p-measure" role="tabpanel" aria-labelledby="t-measure" hidden>
+        <section class="block">
+          <h2>Parts <span class="zh">零件</span></h2>
+          <div class="parts" id="parts"></div>
+          <p class="note" id="partNote"></p>
+        </section>
+        <section class="block">
+          <h2>The rule <span class="zh">這個零件的規則</span></h2>
+          <div id="rules"></div>
+        </section>
+        <section class="block">
+          <h2>You against the AI <span class="zh">你 vs AI</span></h2>
+          <div class="duel">
+            <div><small>You closer</small><strong id="dYou">0</strong></div><i>:</i><div><small>AI closer</small><strong id="dAI">0</strong></div>
+          </div>
+          <p class="note" id="dNote" style="margin:0 0 8px"></p>
+          <div id="rows"></div>
+          <p class="note">The AI read its numbers off photos. Write your own guess first, then measure. Whoever is closer to the tape measure takes the point, and the model rebuilds with the measured number.</p>
+          <button type="button" class="linkish" id="clear">Clear my numbers for this part</button>
+        </section>
+      </div>
+
+      <div class="pane" id="p-site" role="tabpanel" aria-labelledby="t-site" hidden>
+        <section class="block">
+          <h2>Site plan <span class="zh">平面圖</span></h2>
+          <p class="note" style="margin-top:0">This layout is the AI's guess. The video was too shaky to map the courtyard, so it is wrong. Drag each part to where it really is. Coordinates are in metres from the front-left corner of the lot.</p>
+          <div class="adds" id="adds" style="margin-top:10px"></div>
+          <div class="selcard" id="sel" hidden>
+            <h3 id="selName"></h3>
+            <div class="xy">
+              <label>x <input type="number" id="selX" step="1" inputmode="numeric"></label>
+              <label>z <input type="number" id="selZ" step="1" inputmode="numeric"></label>
+              <span class="nudge" aria-label="Move by one metre">
+                <button type="button" data-d="-1,0" aria-label="Move left 1 m">◀</button>
+                <button type="button" data-d="0,1" aria-label="Move away 1 m">▲</button>
+                <button type="button" data-d="0,-1" aria-label="Move closer 1 m">▼</button>
+                <button type="button" data-d="1,0" aria-label="Move right 1 m">▶</button>
+              </span>
+            </div>
+            <div class="acts">
+              <button type="button" id="aTurn">Turn 90°</button>
+              <button type="button" id="aFlip">Mirror</button>
+              <button type="button" id="aCopy">Copy</button>
+              <button type="button" id="aDel">Remove</button>
+            </div>
+          </div>
+          <div class="items" id="items"></div>
+          <div class="lot">
+            <label>Lot width <input type="number" id="lotW" min="8" max="60" step="1"> m</label>
+            <label>depth <input type="number" id="lotD" min="8" max="60" step="1"> m</label>
+            <label><input type="checkbox" id="lotPave"> zigzag paving</label>
+            <button type="button" class="linkish" id="siteReset">Back to the AI's layout</button>
+          </div>
+        </section>
+        <section class="block">
+          <h2>Last move <span class="zh">剛剛的變換</span></h2>
+          <div id="move"></div>
+        </section>
+      </div>
+
+      <section class="block" id="take">
+        <h2>Into Minecraft <span class="zh">放進 Minecraft</span></h2>
+        <div class="row2">
+          <button type="button" class="btn main" id="dl" hidden>Download for WorldEdit</button>
+          <button type="button" class="btn" id="cp">Copy commands</button>
+        </div>
+        <p id="status" role="status" aria-live="polite"></p>
+        <ol class="how">
+          <li>Put the <code>.schem</code> file in the server's <code>plugins/WorldEdit/schematics</code> folder (Fabric or Forge: <code>config/worldedit/schematics</code>).</li>
+          <li>Stand where the front middle should be and face <b>north</b>. The model appears in front of you, with x to your right.</li>
+          <li><code id="loadCmd">//schem load porch_3x</code> then <code>//paste -a</code>. Turn it first with <code>//rotate 90</code>.</li>
+          <li>Try the first paste on empty ground. <code>//undo</code> takes it back.</li>
+        </ol>
+        <details>
+          <summary>No WorldEdit? Show the <span id="cmdCount">0</span> commands</summary>
+          <textarea id="cmds" readonly aria-label="Fill commands for this drawing"></textarea>
+          <p class="note">Java Edition. Stand on the paste point facing north and do not move while you run them.</p>
+        </details>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.HomeKitRole = "student";</script>
+<script src="model.js"></script>
+<script src="schem.js"></script>
+<script src="missions.js"></script>
+<script src="view.js"></script>
+<script src="app.js"></script>
+<script src="teacher.enc.js"></script>
+<script src="sync.js"></script>
+<script src="class.js"></script>
+</body>
+</html>
