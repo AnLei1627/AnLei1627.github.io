@@ -22,9 +22,9 @@ function unlock(pass) {
 }
 $("tForm").addEventListener("submit", function (e) {
   e.preventDefault();
-  var pass = $("tPass").value.trim().toUpperCase(); if (!pass) return;
+  var pass = $("tPass").value.trim(); if (!pass) return;
   $("tMsg").textContent = "Checking…";
-  unlock(pass).then(function () { $("tPass").value = ""; $("tMsg").textContent = ""; $("tBox").open = false; draw(); App.redraw(); })
+  unlock(pass).then(function () { $("tPass").value = ""; $("tMsg").textContent = ""; $("tBox").open = false; App.redraw(); if (!sess) startClass(); else draw(); })
     .catch(function () { $("tMsg").textContent = "That password does not open the teacher notes."; });
 });
 $("tOut").addEventListener("click", function () { put(RK, null); pack = null; window.HomeKitRole = "student"; leave(); draw(); App.redraw(); });
@@ -60,7 +60,20 @@ function join(room, pin, role) {
   draw();
 }
 function leave() { if (link) link.close(); link = null; sess = null; peers = []; student = null; put(CK, null); }
-$("cStart").addEventListener("click", function () { join(S.randomCode(5), S.randomCode(6, true), "tutor"); });
+function startClass() { join(S.randomCode(5), S.randomCode(6, true), "tutor"); }
+$("cStart").addEventListener("click", startClass);
+/* the QR code carries the join link; the room and PIN ride in the part after #, which browsers never send to a server */
+function joinLink() { return location.origin + location.pathname + "#j=" + sess.room + "-" + sess.pin; }
+function drawQR() {
+  var box = $("cQR"); box.textContent = "";
+  if (!teacher() || !sess || !window.qrcode) { box.hidden = true; return; }
+  var q = window.qrcode(0, "M"); q.addData(joinLink()); q.make();
+  var n = q.getModuleCount(), c = document.createElement("canvas"), px = 6, pad = 4 * px, g = c.getContext("2d");
+  c.width = c.height = n * px + 2 * pad; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = "#000";
+  for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(pad + k * px, pad + r * px, px, px);
+  c.setAttribute("role", "img"); c.setAttribute("aria-label", "QR code that opens this class on the student's device");
+  box.appendChild(c); box.hidden = false; box.dataset.link = joinLink();
+}
 $("cJoin").addEventListener("submit", function (e) {
   e.preventDefault();
   var room = $("cRoom").value.toUpperCase().replace(/[^A-Z0-9]/g, ""), pin = $("cPin").value.replace(/\D/g, "");
@@ -99,6 +112,7 @@ function draw() {
     $("cState").className = "cstate" + (sess.note ? " bad" : open && others && (!t || student) ? " ok" : "");
     $("cBring").hidden = !t;
   }
+  if (!on || !t) $("cQR").hidden = true; else if ($("cQR").dataset.link !== joinLink()) drawQR(); else $("cQR").hidden = false;
   if (t) {
     var s = student, line = "Not connected to a student yet.";
     if (s) { var n = Object.keys(s.done || {}).length, mc = 0; Object.keys(s.measured || {}).forEach(function (p) { mc += Object.keys(s.measured[p]).length; }); line = "Student is on " + (TAB[s.tab] || s.tab) + (s.tab === "missions" ? ", mission " + Math.min(s.mi + 1, 13) : "") + ". Solved " + n + " of 12, measured " + mc + "."; }
@@ -108,7 +122,14 @@ function draw() {
 }
 App.onReady = null;
 var saved = get(RK), cls = get(CK);
-function resume() { draw(); if (cls && cls.room && cls.pin && (cls.role === "tutor") === teacher()) join(cls.room, cls.pin, cls.role); }
+function resume() {
+  draw();
+  var h = /^#j=([A-Z0-9]{5})-(\d{6})$/.exec(location.hash);   // opened from the teacher's QR code
+  if (h) history.replaceState(null, "", location.pathname + location.search);
+  if (h && !teacher()) join(h[1], h[2], "student");
+  else if (cls && cls.room && cls.pin && (cls.role === "tutor") === teacher()) join(cls.room, cls.pin, cls.role);
+  else if (teacher()) startClass();
+}
 if (saved && saved.pass && window.HomeKitTeacherPack) unlock(saved.pass).then(function () { App.redraw(); resume(); }, function () { put(RK, null); resume(); }); else resume();
 window.__homeclass = { join: join, leave: leave, unlock: unlock };
 })();

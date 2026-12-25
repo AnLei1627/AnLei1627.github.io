@@ -200,6 +200,7 @@ button{cursor:pointer}
 .cbar label{display:grid;gap:2px;font:600 10.5px/1.2 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .cbar input[type=text],.cbar input[type=password]{width:120px;padding:6px 8px;border:1.5px solid var(--line);background:var(--paper);font:600 15px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .cbar input[type=password]{width:230px;text-transform:none}
+.cqr{margin:0 0 8px}.cqr canvas{display:block;width:min(100%,260px);height:auto;border:1.5px solid var(--ink);image-rendering:pixelated}
 .ccode{font:700 22px/1.2 var(--mono);letter-spacing:.06em;margin:0}
 .cstate{margin:4px 0 8px;font-size:13.5px;color:var(--muted)}
 .cstate.ok{color:var(--ok)}.cstate.bad{color:var(--bad)}
@@ -272,6 +273,7 @@ summary{cursor:pointer;font-size:13.5px;color:var(--tile)}
         </form>
         <p class="cmsg" id="cMsg" role="status"></p>
         <div id="cLive" hidden>
+          <div id="cQR" class="cqr" hidden></div>
           <p class="ccode" id="cCode"></p>
           <p class="cstate" id="cState" role="status"></p>
           <div class="row2">
@@ -399,6 +401,7 @@ summary{cursor:pointer;font-size:13.5px;color:var(--tile)}
 <script src="view.js"></script>
 <script src="app.js"></script>
 <script src="teacher.enc.js"></script>
+<script src="qrcode.js"></script>
 <script src="sync.js"></script>
 <script src="class.js"></script>
 </body>
