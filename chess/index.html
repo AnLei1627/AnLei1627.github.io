@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess Learning Game</title>
+  <meta name="description" content="A beginner chess learning game with missions, a piece lab, and a quick game.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23e8b84a'/><text x='16' y='23' text-anchor='middle' font-size='20'>♞</text></svg>">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="theme-wood">
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">♞</div>
+        <div>
+          <h1>Chess Learning Game</h1>
+          <p>Missions, piece lab, and a quick game for Elias</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="themeBtn" type="button">Board: Wood</button>
+        <button class="btn" id="muteBtn" type="button" aria-pressed="false">Sound on</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Game modes">
+      <button class="tab" type="button" data-mode="missions" aria-selected="true">Missions</button>
+      <button class="tab" type="button" data-mode="lab" aria-selected="false">Piece Lab</button>
+      <button class="tab" type="button" data-mode="game" aria-selected="false">Quick Game</button>
+    </nav>
+
+    <main class="layout">
+      <section class="board-card">
+        <div class="board-wrap">
+          <div class="ranks" id="ranks" aria-hidden="true"></div>
+          <div class="board" id="board" role="grid" aria-label="Chess board"></div>
+          <div></div>
+          <div class="files" id="files" aria-hidden="true"></div>
+        </div>
+        <div class="banner" id="banner" hidden></div>
+      </section>
+
+      <aside class="side-card" id="panel"></aside>
+    </main>
+  </div>
+
+  <div class="overlay" id="promoOverlay" hidden>
+    <div class="dialog" role="dialog" aria-labelledby="promoTitle">
+      <h2 id="promoTitle">Promote pawn</h2>
+      <p class="muted">Choose a piece.</p>
+      <div class="promo-row" id="promoRow"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
