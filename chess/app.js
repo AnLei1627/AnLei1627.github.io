@@ -27,6 +27,7 @@ import {
 } from "./engine.js";
 import { LEVELS } from "./levels.js";
 import { pieceSvg, pieceName } from "./pieces.js";
+import { createLondonController } from "./london-ui.js";
 
 const STORE_KEY = "elias-chess-learning";
 
@@ -39,6 +40,8 @@ const themeBtn = document.getElementById("themeBtn");
 const muteBtn = document.getElementById("muteBtn");
 const promoOverlay = document.getElementById("promoOverlay");
 const promoRow = document.getElementById("promoRow");
+const arrowsEl = document.getElementById("arrows");
+const londonControls = document.getElementById("londonControls");
 
 const saved = loadStore();
 
@@ -536,6 +539,11 @@ function onSquare(sq) {
   ensureAudio();
   if (state.pendingPromo) return;
 
+  if (state.mode === "london") {
+    londonUi.onSquare(sq);
+    return;
+  }
+
   if (state.mode === "lab") {
     state.lab.square = sq;
     sfx.click();
@@ -847,6 +855,7 @@ function renderGamePanel() {
 function renderPanel() {
   if (state.mode === "missions") renderMissionsPanel();
   else if (state.mode === "lab") renderLabPanel();
+  else if (state.mode === "london") londonUi.renderPanel();
   else renderGamePanel();
 }
 
@@ -865,9 +874,11 @@ function render() {
   applyChrome();
   renderBoard();
   renderPanel();
+  londonUi.afterRender();
 }
 
 function setMode(mode) {
+  if (state.mode === "london" && mode !== "london") londonUi.leave();
   state.mode = mode;
   state.selected = -1;
   state.legal = [];
@@ -878,6 +889,8 @@ function setMode(mode) {
   } else if (mode === "lab") {
     setBanner("");
     state.position = labPosition();
+  } else if (mode === "london") {
+    londonUi.enter();
   } else {
     startGame();
   }
@@ -903,6 +916,33 @@ document.querySelectorAll(".tab").forEach((tab) => {
   tab.addEventListener("click", () => setMode(tab.dataset.mode));
 });
 
+document.addEventListener("keydown", (event) => {
+  londonUi.handleKey(event);
+});
+
+window.addEventListener("hashchange", () => {
+  if (location.hash.startsWith("#london") && state.mode !== "london") setMode("london");
+});
+
+const londonUi = createLondonController({
+  state,
+  panelEl,
+  boardEl,
+  ranksEl,
+  filesEl,
+  arrowsEl,
+  controlsEl: londonControls,
+  sfx,
+  setBanner,
+  render,
+  askPromotion,
+});
+
 buildBoardChrome();
-resetMission();
+if (location.hash.startsWith("#london")) {
+  state.mode = "london";
+  londonUi.enter(true);
+} else {
+  resetMission();
+}
 render();
