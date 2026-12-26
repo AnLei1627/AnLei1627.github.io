@@ -36,6 +36,9 @@ Then open [http://localhost:8000/](http://localhost:8000/).
 | `pieces.js` | SVG chess piece drawings |
 | `engine.js` | Rules: legal moves, check, mate, castling, promotion |
 | `levels.js` | Missions and puzzles — start here to add levels |
+| `london.js` | London System lines, middlegame motifs, and master games |
+| `london-ui.js` | London study board, arrows, and Practice / Drill mode |
+| `san.js` | SAN parser used to replay London studies |
 | `app.js` | Clicks, modes, sounds, saved stars |
 
 ## Add a mission in a few lines
@@ -77,5 +80,12 @@ Other types: `knight-hop`, `slider-hunt`, `escape-check`. Progress stars are sto
 1. **Missions** — coordinate radar, knight hops, bishop/rook lines, escaping check, mate in 1.
 2. **Piece Lab** — place any piece and toggle attack lines and coordinates.
 3. **Quick Game** — two players on one device, or a beginner bot. Includes undo and a move list.
+4. **London System** — interactive study of main lines, middlegame motifs, and master games. Deep-link with `#london`. Use First / Prev / Next / Last, click a move, flip the board, or turn on Practice / Drill to play White's key moves.
+
+Verify every London line with:
+
+```bash
+node chess/verify-london.mjs
+```
 
 Sound uses the Web Audio API. Use the Sound button to mute.

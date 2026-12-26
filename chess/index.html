@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chess Learning Game</title>
-  <meta name="description" content="A beginner chess learning game with missions, a piece lab, and a quick game.">
+  <meta name="description" content="A beginner chess learning game with missions, a piece lab, a quick game, and a London System trainer.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23e8b84a'/><text x='16' y='23' text-anchor='middle' font-size='20'>♞</text></svg>">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -15,7 +15,7 @@
         <div class="brand-mark" aria-hidden="true">♞</div>
         <div>
           <h1>Chess Learning Game</h1>
-          <p>Missions, piece lab, and a quick game for Elias</p>
+          <p>Missions, piece lab, a quick game, and London System training for Elias</p>
         </div>
       </div>
       <div class="toolbar">
@@ -28,15 +28,32 @@
       <button class="tab" type="button" data-mode="missions" aria-selected="true">Missions</button>
       <button class="tab" type="button" data-mode="lab" aria-selected="false">Piece Lab</button>
       <button class="tab" type="button" data-mode="game" aria-selected="false">Quick Game</button>
+      <button class="tab" type="button" data-mode="london" aria-selected="false">London System</button>
     </nav>
 
     <main class="layout">
       <section class="board-card">
         <div class="board-wrap">
           <div class="ranks" id="ranks" aria-hidden="true"></div>
-          <div class="board" id="board" role="grid" aria-label="Chess board"></div>
+          <div class="board-stage">
+            <div class="board" id="board" role="grid" aria-label="Chess board"></div>
+            <svg class="arrows" id="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg>
+          </div>
           <div></div>
           <div class="files" id="files" aria-hidden="true"></div>
+        </div>
+        <div class="london-controls" id="londonControls" hidden>
+          <div class="row">
+            <button class="btn" type="button" id="lonFirst">First</button>
+            <button class="btn" type="button" id="lonPrev">Prev</button>
+            <button class="btn" type="button" id="lonNext">Next</button>
+            <button class="btn" type="button" id="lonLast">Last</button>
+            <button class="btn" type="button" id="lonFlip">Flip board</button>
+          </div>
+          <div class="row">
+            <button class="chip" type="button" id="lonPractice" aria-pressed="false">Practice / Drill</button>
+            <button class="btn" type="button" id="lonHint" hidden>Hint</button>
+          </div>
         </div>
         <div class="banner" id="banner" hidden></div>
       </section>
