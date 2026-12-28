@@ -13,9 +13,9 @@ const css = `
 .sim input[type=range]{flex:1 1 180px;min-width:0;height:44px;accent-color:var(--hw-accent)}
 .sim text{font:italic 17px "Times New Roman",serif;fill:var(--hw-text)}
 .sim text.u{font:15px -apple-system,"Microsoft JhengHei",sans-serif}
-.sim{--a:#2563c9;--b:#c2570c}
-@media(prefers-color-scheme:dark){.sim{--a:#7aa8ff;--b:#ffa25e}}
-.sim b.a{color:var(--a)}.sim b.b{color:var(--b)}`
+.sim{--a:#2563c9;--b:#c2570c;--p:#7c3aed;--g:#0b7a55;--r:#b3261e}
+@media(prefers-color-scheme:dark){.sim{--a:#7aa8ff;--b:#ffa25e;--p:#c4a5ff;--g:#5fd3a5;--r:#ff8a7d}}
+.sim b.a{color:var(--a)}.sim b.b{color:var(--b)}.sim b.p{color:var(--p)}.sim b.g{color:var(--g)}.sim b.r{color:var(--r)}`
 document.head.append(Object.assign(document.createElement('style'), { textContent: css }))
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -177,41 +177,72 @@ function rod(root) {
   player(root, { label: '左邊一根細桿、右邊一個單擺，同時放手擺動', picks: ['細桿', '同時', '單擺'], steps, view: () => '0 14 380 290', draw })
 }
 
-// ④ 飛鏢射木塊：碰撞看動量，上擺看能量（M = 3m。時間軸 s：0–1 飛過去，1 射中，1–2 擺到最高點）
+// ④ 飛鏢射木塊：碰撞看動量，上擺看能量（M = 3m）
+// 碰撞當成固定的摩擦力：c 從 0 到 1，飛鏢速度 1 − 0.75c，木塊 0.25c（單位 v₀），c = 1 時一樣快
 function dart(root) {
-  const PX = 190, PY = 24, L = 170, A = (28 * Math.PI) / 180, W = 250, P = '<b class="a">動量</b>', E = '<b class="b">能量</b>'
+  const PX = 190, PY = 24, L = 170, A = (28 * Math.PI) / 180, W = 250, C = 0.08
+  const D = '<b class="a">飛鏢</b>', B = '<b class="p">木塊</b>', KE = '<b class="b">動能</b>', PE = '<b class="g">位能</b>', Q = '<b class="r">熱</b>'
   const steps = [
     { say: () => '飛鏢 <i>m</i> 以 <i>v</i>₀ 射進吊著的木塊 <i>M</i> = 3<i>m</i>，留在裡面，一起往上擺。<br>飛鏢原本的動能，有多少變成最後的高度？先猜。', end: 0, ms: 1 },
-    { say: (g) => `${g ? `你猜「${g}」。` : ''}看下面的${E}：射中的那一瞬間突然少掉一大截，<b>最後只有 1/4 變成高度</b>。<br>所以這件事要<b>切成兩段</b>看：射中的瞬間、往上擺。`, end: 2, ms: 2600 },
-    { say: () => `<b>第一段：射中的瞬間</b>（慢動作）。飛鏢鑽進木頭，摩擦生熱，${E}不守恆。<br>水平方向沒有外力，所以${P}<b>守恆</b>：<i>mv</i>₀ = 4<i>mv</i>，<i>v</i> = <i>v</i>₀/4。`, end: 0.6, ms: 9000 },
-    { say: () => `<b>第二段：往上擺</b>。繩子的拉力一直跟運動方向垂直，不作功，只有重力作功，所以${E}<b>守恆</b>：動能慢慢換成位能。<br>${P}反而變成 0，因為重力和拉力都是外力。`, end: 1, ms: 5000 },
-    { say: () => '如果偷懶，一條式子從頭寫到尾：½<i>mv</i>₀² = 4<i>mgh</i>，就等於說沒有生熱，會算出虛線那麼高，是真正高度的 <b>4 倍</b>。<br>所以順序是：<b>先用動量算出 <i>v</i>，再用能量算出 <i>h</i></b>。', end: 2, ms: 2600 },
+    { say: (g) => `${g ? `你猜「${g}」。` : ''}看能量那條：射中的瞬間，${KE}一下子變成一大堆${Q}，<b>最後只有 1/4 變成高度（${PE}）</b>。<br>那一瞬間太快了看不清楚，下一步放慢來看。`, end: 2 + C, ms: 2600 },
+    { say: () => `<b>放慢看射中的瞬間</b>（實際上不到 0.01 秒）。飛鏢一邊往裡面鑽一邊磨，<b class="r">摩擦力</b>把${D}<b>拉慢</b>，也把${B}<b>推快</b>，兩個力一樣大、方向相反。<br>兩條線碰到，就是<b>一樣快</b>了：不再磨，一起走。`, end: 1.85, ms: 4500 },
+    { say: () => `同一段再看一次，這次看數量。<br><b>動量守恆</b>：${D}少掉的，剛好是${B}多出來的，<i>mv</i>₀ = 4<i>mv</i>，所以 <i>v</i> = <i>v</i>₀/4。<br><b>動能不守恆</b>：一路磨，${KE}一路變成${Q}，磨完只剩 1/4。`, end: 1.85, ms: 4500 },
+    { say: () => `<b>接著往上擺</b>，沒有東西在磨了。拉力跟運動方向垂直，不作功，只有重力作功，所以剩下的能量<b>守恆</b>：${KE}慢慢換成${PE}。<br>動量反而變成 0，因為重力和拉力是外力。`, end: 1, ms: 5000 },
+    { say: () => `如果偷懶，一條式子從頭寫到尾：½<i>mv</i>₀² = 4<i>mgh</i>，就等於說沒有生${Q}，會算出虛線那麼高，是真正高度的 <b>4 倍</b>。<br>所以順序是：<b>先用動量算出 <i>v</i>，再用能量算出 <i>h</i></b>。`, end: 2 + C, ms: 2600 },
   ]
-  const at = (n, t) => (n === 2 ? 0.6 + t : n === 3 ? 1 + t : t)
+  const arrow = (x, y, w, c) => { const k = Math.sign(w); return `<path d="M${x} ${y}h${w}m${-7 * k} -5l${7 * k} 5l${-7 * k} 5" fill="none" stroke="var(${c})" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>` }
+  const word = (x, y, t, c = '', at = 'middle') => `<text class="u" x="${x}" y="${y}" text-anchor="${at}" style="font-weight:700;${c && `fill:var(${c})`}">${t}</text>`
+  /** 一條分段的橫條：parts＝[佔多少, 顏色, 名字]，夠寬才寫字 */
+  const bar = (y, l, parts) => {
+    let x = 66, o = word(12, y + 17, l, '', 'start')
+    for (const [w, c, t] of parts) { o += `<rect x="${x}" y="${y}" width="${Math.max(0, w * W)}" height="24" fill="var(${c})"/>`; if (w * W > 36) o += word(x + (w * W) / 2, y + 17, t, '--hw-bg'); x += w * W }
+    return o + `<rect x="66" y="${y}" width="${W}" height="24" rx="2" fill="none" stroke="currentColor" stroke-opacity=".5"/>`
+  }
+  const flying = (x, y, k = 1) => line(x - 42 * k, y, x, y, `stroke-width="${3 + k}"`) + `<path d="M${x + 10} ${y}l-14 -5v10z" fill="currentColor"/><path d="M${x - 42 * k} ${y}l-9 -7m9 7l-9 7m18 -7l-9 -7m9 7l-9 7" stroke="currentColor" stroke-width="2" fill="none"/>`
   const body = (q, more = '') => `<g transform="rotate(${(-q * 180) / Math.PI} ${PX} ${PY})" ${more}>` + line(PX, PY, PX, PY + L - 17, 'stroke-width="2"') + `<rect x="${PX - 22}" y="${PY + L - 17}" width="44" height="34" rx="3" fill="var(--hw-hint-bg)" stroke="currentColor" stroke-width="2"/>`
-  const arrow = (x, y, w, l) => `<path d="M${x} ${y}h${w}m-7 -5l7 5l-7 5" fill="none" stroke="var(--a)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="${x + w / 2}" y="${y - 9}" text-anchor="middle">${l}</text>`
-  const dartAt = (x) => { const y = PY + L; return line(x - 42, y, x, y, 'stroke-width="4"') + `<path d="M${x + 10} ${y}l-14 -5v10z" fill="currentColor"/><path d="M${x - 42} ${y}l-9 -7m9 7l-9 7m18 -7l-9 -7m9 7l-9 7" stroke="currentColor" stroke-width="2" fill="none"/>` }
-  function draw(n, t) {
-    const s = at(n, t), hit = s >= 1, u = Math.min(1, Math.max(0, s - 1)), q = hit ? A * Math.sin((u * Math.PI) / 2) : 0
-    const U = hit ? (1 - Math.cos(q)) / (1 - Math.cos(A)) / 4 : 0, K = hit ? 1 / 4 - U : 1, mom = hit ? Math.sqrt(Math.max(0, K * 4)) : 1
+
+  /** 整段的樣子：f 飛過去 0–1，c 磨 0–1，u 往上擺 0–1 */
+  function whole(n, f, c, u) {
+    const q = A * Math.sin((u * Math.PI) / 2), y = PY + L
     let o = line(PX - 50, PY, PX + 50, PY, 'stroke-width="3"')
-    if (n === 4) {
-      const g = Math.acos(1 - 4 * (1 - Math.cos(A))), y = (r) => PY + L * Math.cos(r)
-      o += body(g, 'opacity=".45" stroke-dasharray="5 5"') + '</g>' + [[A, 'h'], [g, '4h']].map(([r, l], i) => line(28 + i * 34, PY + L, 28 + i * 34, y(r), 'stroke-width="2"') + line(20 + i * 34, y(r), PX + L * Math.sin(r), y(r), 'stroke-dasharray="3 5" stroke-opacity=".5"') + `<text x="${28 + i * 34}" y="${y(r) - 7}" text-anchor="middle">${l}</text>`).join('')
+    if (n === 5) {
+      const g = Math.acos(1 - 4 * (1 - Math.cos(A))), h = (r) => PY + L * Math.cos(r)
+      o += body(g, 'opacity=".45" stroke-dasharray="5 5"') + '</g>' + [[A, 'h'], [g, '4h']].map(([r, l], i) => line(28 + i * 34, y, 28 + i * 34, h(r), 'stroke-width="2"') + line(20 + i * 34, h(r), PX + L * Math.sin(r), h(r), 'stroke-dasharray="3 5" stroke-opacity=".5"') + `<text x="${28 + i * 34}" y="${h(r) - 7}" text-anchor="middle">${l}</text>`).join('')
     }
-    o += body(q) + (hit ? dartAt(PX - 6) : '') + '</g>'
-    if (!hit) o += dartAt(66 + 96 * s)
-    if (n === 0) o += arrow(40, PY + L - 24, 60, 'v₀')
-    if (n === 2) o += hit ? arrow(PX + 34, PY + L, 22, 'v₀/4') : arrow(66 + 96 * s - 50, PY + L - 22, 88, 'v₀')
-    o += `<text class="u" x="${PX + 28}" y="${PY + L + 34}" ${n === 0 ? '' : 'display="none"'}>M = 3m</text>`
-    if (!n) return o
-    const bar = (y, l, c, parts) => `<text class="u" x="12" y="${y + 14}" style="font-weight:700;fill:var(${c})">${l}</text><rect x="62" y="${y}" width="${W}" height="18" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4"/>` + parts
-    o += bar(234, '動量', '--a', `<rect x="62" y="234" width="${W * mom}" height="18" rx="3" fill="var(--a)"/>`)
-    o += bar(266, '能量', '--b', `<rect x="62" y="266" width="${W * K}" height="18" fill="var(--b)"/><rect x="${62 + W * K}" y="266" width="${W * U}" height="18" fill="var(--b)" fill-opacity=".35"/>` + (hit ? `<text class="u" x="${62 + W * 0.625}" y="280" text-anchor="middle">生熱、變形 3/4</text>` : ''))
-    o += `<text class="u" x="62" y="302">${hit ? (u > 0.97 ? '位能' : u < 0.05 ? '動能' : '動能＋位能') : '動能'}</text>`
+    o += body(q) + (c >= 1 ? flying(PX - 6, y) : '') + '</g>' + (c < 1 ? flying(66 + 96 * f + 22 * c, y) : '')
+    if (n === 0) return o + arrow(40, y - 24, 60, '--a') + `<text x="70" y="${y - 33}" text-anchor="middle">v₀</text>` + word(PX + 28, y + 34, 'M = 3m', '', 'start')
+    const up = (1 - Math.cos(q)) / (1 - Math.cos(A)), left = n === 4 ? 1 : 1 / 4, k = c < 1 ? 1 - 1.5 * c + 0.75 * c * c : left * (1 - up)
+    const heat = n === 4 ? 0 : c < 1 ? 1.5 * c - 0.75 * c * c : 3 / 4
+    o += bar(222, '動量', [[c < 1 ? 1 : Math.sqrt(1 - up), '--a', c > 0 ? '飛鏢＋木塊' : '飛鏢']])
+    return o + bar(256, '能量', [[k, '--b', '動能'], [c < 1 ? 0 : left * up, '--g', '位能'], [heat, '--r', '熱']]) + (n === 4 ? `<text class="u" x="66" y="300">這條只畫磨完剩下的那 1/4</text>` : '')
+  }
+  /** 射中的瞬間放大：τ＝0 剛碰到，τ＝1 一樣快 */
+  function slow(n, t) {
+    const T = t - 0.35, c = Math.min(1, Math.max(0, T)), after = Math.max(0, T - 1), V = 120
+    const xd = T < 0 ? V * T : V * (c - 0.375 * c * c + after / 4), xb = V * (0.125 * c * c + after / 4), l = 150 + xb, tip = 140 + xd, y = 82, rub = T > 0 && T < 1
+    let o = line(l + 55, 14, l + 55, 48, 'stroke-width="2"') + `<rect x="${l}" y="48" width="110" height="68" rx="4" fill="var(--hw-hint-bg)" stroke="var(--p)" stroke-width="2.5"/>`
+    if (T > 0) o += `<path d="M${l} ${y}H${tip + 8}" stroke="var(--r)" stroke-width="16" stroke-opacity="${rub ? 0.55 : 0.2}"/>`
+    o += `<g style="color:var(--a)">${flying(tip, y, 2)}</g>`
+    if (rub) o += arrow(l - 6, 58, -46, '--r') + word(l - 30, 44, '拉慢飛鏢', '--r') + arrow(l + 116, y, 46, '--r') + word(l + 142, y - 14, '推快木塊', '--r')
+    if (T >= 1) o += word(l + 118, y + 5, '一樣快', '', 'start')
+    if (n === 3) return o + bar(140, '動量', [[1 - 0.75 * c, '--a', '飛鏢'], [0.75 * c, '--p', '木塊']]) + bar(176, '能量', [[1 - 1.5 * c + 0.75 * c * c, '--b', '動能'], [1.5 * c - 0.75 * c * c, '--r', '熱']])
+    // v–t 圖
+    const X = (a) => 62 + (a + 0.35) * 150, Y = (v) => 262 - v * 96, vd = (a) => (a < 0 ? 1 : a < 1 ? 1 - 0.75 * a : 0.25), vb = (a) => (a < 0 ? 0 : a < 1 ? 0.25 * a : 0.25)
+    const path = (v, k) => `<path d="M${[-0.35, 0, 1, 1.5].filter((a) => a < T).concat(T).map((a) => `${X(a)} ${Y(v(a)) + k}`).join('L')}" fill="none" stroke="var(${v === vd ? '--a' : '--p'})" stroke-width="4" stroke-linejoin="round"/><circle cx="${X(T)}" cy="${Y(v(T)) + k}" r="5.5" fill="var(${v === vd ? '--a' : '--p'})"/>`
+    o += line(62, 262, 356, 262, 'stroke-width="1.6"') + line(62, 262, 62, 146, 'stroke-width="1.6"') + '<text x="350" y="281">t</text><text x="44" y="152">v</text>' + `<text x="54" y="${Y(1) + 6}" text-anchor="end">v₀</text><text x="54" y="${Y(0.25) + 5}" text-anchor="end">v₀/4</text>`
+    o += line(62, Y(0.25), 350, Y(0.25), 'stroke-dasharray="3 5" stroke-opacity=".4"') + path(vb, T > 1 ? 2 : 0) + path(vd, T > 1 ? -2 : 0)
+    o += word(X(0) + 4, Y(1) - 8, '飛鏢', '--a', 'start') + (T > 0.5 ? word(X(0.5), 231, '木塊', '--p') : '')
+    if (T > 0) o += line(X(0), 262, X(0), 268, '') + word(X(0), 284, '開始磨', '--r')
+    if (T >= 1) o += line(X(1), Y(0.25), X(1), 262, 'stroke-dasharray="4 4"') + word(X(1), 284, '磨完')
     return o
   }
-  player(root, { label: '飛鏢射進吊著的木塊後一起往上擺，下面兩條橫條是動量和能量', picks: ['全部', '一部分', '完全沒有'], steps, view: (n) => (n ? '0 14 380 294' : '0 14 380 222'), draw })
+  function draw(n, t) {
+    if (n === 2 || n === 3) return slow(n, t)
+    if (n === 4) return whole(n, 1, 1, t)
+    return whole(n, Math.min(1, t), Math.min(1, Math.max(0, (t - 1) / C)), Math.max(0, t - 1 - C))
+  }
+  const views = ['0 14 380 222', '0 14 380 274', '0 10 380 284', '0 10 380 198', '0 14 380 296', '0 14 380 274']
+  player(root, { label: '飛鏢射進吊著的木塊後一起往上擺，附速度和時間的圖、動量和能量的橫條', picks: ['全部', '一部分', '完全沒有'], steps, view: (n) => views[n], draw })
 }
 
 const kinds = { circle, pendulum, rod, dart }
