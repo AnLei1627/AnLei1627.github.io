@@ -128,7 +128,7 @@ function pendulum(root) {
     { say: () => '兩個單擺<b>繩子一樣長</b>，右邊的球<b>重 2 倍</b>。拉到一樣的角度，同時放手。<br>哪一個先擺回來？先猜。', end: 0, ms: 1 },
     { say: (g) => `${g ? `你猜「${g}」。結果<b>同時</b>。` : ''}<br>右邊${F}是 2 倍，但球也重 2 倍、難推 2 倍，剛好抵消，加速度一樣。<b>質量不影響週期。</b>`, end: 3, ms: 3200 },
     { say: () => `右邊拉開的角度是 2 倍，還是<b>同時</b>。<br>右邊要走的路是 2 倍，但${F}也是 2 倍，跑得也快 2 倍。<b>擺角小的時候，擺幅不影響週期。</b>`, end: 3, ms: 3200 },
-    { say: () => `右邊的<b>繩子是 4 倍長</b>，球和角度都一樣。${F}一樣大，加速度就一樣，可是路是 4 倍長。<br>從靜止走 4 倍的路要 2 倍的時間（<i>d</i> = ½<i>at</i>²），所以<b>繩長 4 倍，週期 2 倍</b>。數數看來回幾次。`, end: 4, ms: 2600 },
+    { say: () => `右邊的<b>繩子是 4 倍長</b>，球和角度都一樣。這次不同時了：${F}一樣大，但右邊要走的路長很多。<br><b>數一數</b>：左邊來回 2 次，右邊才 1 次。<b>繩長 4 倍，週期 2 倍。</b>`, end: 2, ms: 3200 },
     { say: () => `右邊拿到<b>月球</b>，重力只剩 1/6。球的質量沒變，一樣難推，${F}卻變小，所以擺得慢。<br>會改變週期的只有<b>繩長和重力</b>：<b style="white-space:nowrap"><i>T</i> = 2π√(<i>L</i>/<i>g</i>)</b>，式子裡沒有質量，也沒有擺角。`, end: Math.sqrt(6), ms: 3600 },
   ]
   const one = (p, x, t, step) => {
@@ -148,6 +148,35 @@ function pendulum(root) {
   player(root, { label: '兩個單擺同時放手，橘色箭頭是把球拉回最低點的力', picks: ['輕的', '同時', '重的'], steps, view: () => '0 14 380 292', draw: (n, t) => pairs[n].map((p, i) => one(p, X[i], t, n)).join('') })
 }
 
-const kinds = { circle, pendulum }
+// ③ 細桿和單擺比賽：重力的力矩和轉動慣量一起看（t＝幾個「單擺的週期」）
+function rod(root) {
+  const X = [105, 275], Y = 26, L = 200, A = (18 * Math.PI) / 180, TR = Math.sqrt(2 / 3)
+  const steps = [
+    { say: () => '左邊是<b>均勻的細桿</b>，右邊是<b>單擺</b>。一樣長、一樣重，拉到一樣的角度，同時放手。<br>哪一個先擺回來？先猜。', end: 0, ms: 1 },
+    { say: (g) => `${g ? `你猜「${g}」。` : ''}看一次：<b>桿子先擺回來</b>，單擺還在半路。<br>桿子跟單擺差在哪？差在<b>質量放在哪裡</b>。單擺的質量全部在最下面，桿子的質量從上到下都有。`, end: TR, ms: 5000 },
+    { say: () => '先看<b class="b">重力</b>。桿子的重力作用在正中間，<b class="a">力臂</b>只有單擺的一半，所以<b>力矩只有 1/2</b>。<br>只看這個，桿子應該比較慢才對。所以還少看了一樣東西。', end: 2, ms: 3600 },
+    { say: () => '再看<b>難不難轉</b>。桿子有很多質量靠近軸，很容易轉：轉動慣量是 ⅓<i>ML</i>²，單擺是 <i>ML</i>²，<b>只有 1/3</b>。<br>力矩剩 1/2，但難轉的程度剩更少，只有 1/3，所以<b>桿子轉得比較快</b>。', end: 2, ms: 3600 },
+    { say: () => '角加速度 = 力矩 ÷ 轉動慣量，所以桿子是單擺的 ½ ÷ ⅓ = <b>1.5 倍</b>。<br>要跟桿子一樣快，單擺要剪短成 <b>⅔ <i>L</i></b>。右邊剪好了，看它們是不是<b>完全同步</b>。', end: 2 * TR, ms: 3600 },
+  ]
+  const bar = (x, y, w, c, l) => `<rect x="${x}" y="${y}" width="96" height="12" rx="3" fill="none" stroke="currentColor" stroke-opacity=".35"/><rect x="${x}" y="${y}" width="${96 * w}" height="12" rx="3" fill="${c}"/><text class="u" x="${x + 48}" y="${y - 5}" text-anchor="middle">${l}</text>`
+  function draw(n, t) {
+    let s = ''
+    for (const k of [0, 1]) {
+      const x = X[k], T = k && n < 4 ? 1 : TR, len = k && n === 4 ? (L * 2) / 3 : L, q = A * Math.cos((2 * Math.PI * t) / T)
+      const at = (r) => [x + r * Math.sin(q), Y + r * Math.cos(q)], [ex, ey] = at(len), [cx, cy] = at(k ? len : L / 2)
+      s += line(x - 42, Y, x + 42, Y, 'stroke-width="3"') + line(x, Y, x, Y + L + 18, 'stroke-dasharray="4 6" stroke-opacity=".35"')
+      s += k ? line(x, Y, ex, ey, 'stroke-width="2"') + `<circle cx="${ex}" cy="${ey}" r="12" fill="var(--hw-hint-bg)" stroke="currentColor" stroke-width="2"/>`
+        : line(x, Y, ex, ey, 'stroke-width="13" stroke-linecap="round"') + `<path d="M${x} ${Y}L${ex} ${ey}" stroke="var(--hw-hint-bg)" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="${Y}" r="3" fill="currentColor"/>`
+      if (n === 2) s += `<path d="M${x} ${cy}H${cx}" stroke="var(--a)" stroke-width="5"/><path d="M${cx} ${cy}v46m-6 -9l6 9l6 -9" fill="none" stroke="var(--b)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="var(--b)"/>`
+      if (n === 3) for (const r of k ? [] : [20, 60, 100, 140, 180]) { const [a, b] = at(r); s += `<circle cx="${a}" cy="${b}" r="4" fill="currentColor"/>` }
+      if (n === 2 || n === 3) s += bar(x - 48, 284, n === 2 ? (k ? 1 : 1 / 2) : k ? 1 : 1 / 3, n === 2 ? 'var(--b)' : 'var(--a)', n === 2 ? `力矩${k ? '' : ' 1/2'}` : `難轉的程度${k ? '' : ' 1/3'}`)
+      else s += `<text class="u" x="${x}" y="272" text-anchor="middle" style="font-weight:700">${k ? (n === 4 ? '單擺，剪短成 ⅔ L' : '單擺') : '細桿'}</text>` + (n ? `<text class="u" x="${x}" y="294" text-anchor="middle">來回 ${Math.floor(t / T + 1e-6)} 次</text>` : '')
+    }
+    return s
+  }
+  player(root, { label: '左邊一根細桿、右邊一個單擺，同時放手擺動', picks: ['細桿', '同時', '單擺'], steps, view: () => '0 14 380 290', draw })
+}
+
+const kinds = { circle, pendulum, rod }
 for (const el of document.querySelectorAll('[data-sim]')) kinds[el.dataset.sim]?.(el)
 }
