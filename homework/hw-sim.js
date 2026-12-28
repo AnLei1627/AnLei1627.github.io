@@ -177,6 +177,43 @@ function rod(root) {
   player(root, { label: '左邊一根細桿、右邊一個單擺，同時放手擺動', picks: ['細桿', '同時', '單擺'], steps, view: () => '0 14 380 290', draw })
 }
 
-const kinds = { circle, pendulum, rod }
+// ④ 飛鏢射木塊：碰撞看動量，上擺看能量（M = 3m。時間軸 s：0–1 飛過去，1 射中，1–2 擺到最高點）
+function dart(root) {
+  const PX = 190, PY = 24, L = 170, A = (28 * Math.PI) / 180, W = 250, P = '<b class="a">動量</b>', E = '<b class="b">能量</b>'
+  const steps = [
+    { say: () => '飛鏢 <i>m</i> 以 <i>v</i>₀ 射進吊著的木塊 <i>M</i> = 3<i>m</i>，留在裡面，一起往上擺。<br>飛鏢原本的動能，有多少變成最後的高度？先猜。', end: 0, ms: 1 },
+    { say: (g) => `${g ? `你猜「${g}」。` : ''}看下面的${E}：射中的那一瞬間突然少掉一大截，<b>最後只有 1/4 變成高度</b>。<br>所以這件事要<b>切成兩段</b>看：射中的瞬間、往上擺。`, end: 2, ms: 2600 },
+    { say: () => `<b>第一段：射中的瞬間</b>（慢動作）。飛鏢鑽進木頭，摩擦生熱，${E}不守恆。<br>水平方向沒有外力，所以${P}<b>守恆</b>：<i>mv</i>₀ = 4<i>mv</i>，<i>v</i> = <i>v</i>₀/4。`, end: 0.6, ms: 9000 },
+    { say: () => `<b>第二段：往上擺</b>。繩子的拉力一直跟運動方向垂直，不作功，只有重力作功，所以${E}<b>守恆</b>：動能慢慢換成位能。<br>${P}反而變成 0，因為重力和拉力都是外力。`, end: 1, ms: 5000 },
+    { say: () => '如果偷懶，一條式子從頭寫到尾：½<i>mv</i>₀² = 4<i>mgh</i>，就等於說沒有生熱，會算出虛線那麼高，是真正高度的 <b>4 倍</b>。<br>所以順序是：<b>先用動量算出 <i>v</i>，再用能量算出 <i>h</i></b>。', end: 2, ms: 2600 },
+  ]
+  const at = (n, t) => (n === 2 ? 0.6 + t : n === 3 ? 1 + t : t)
+  const body = (q, more = '') => `<g transform="rotate(${(-q * 180) / Math.PI} ${PX} ${PY})" ${more}>` + line(PX, PY, PX, PY + L - 17, 'stroke-width="2"') + `<rect x="${PX - 22}" y="${PY + L - 17}" width="44" height="34" rx="3" fill="var(--hw-hint-bg)" stroke="currentColor" stroke-width="2"/>`
+  const arrow = (x, y, w, l) => `<path d="M${x} ${y}h${w}m-7 -5l7 5l-7 5" fill="none" stroke="var(--a)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="${x + w / 2}" y="${y - 9}" text-anchor="middle">${l}</text>`
+  const dartAt = (x) => { const y = PY + L; return line(x - 42, y, x, y, 'stroke-width="4"') + `<path d="M${x + 10} ${y}l-14 -5v10z" fill="currentColor"/><path d="M${x - 42} ${y}l-9 -7m9 7l-9 7m18 -7l-9 -7m9 7l-9 7" stroke="currentColor" stroke-width="2" fill="none"/>` }
+  function draw(n, t) {
+    const s = at(n, t), hit = s >= 1, u = Math.min(1, Math.max(0, s - 1)), q = hit ? A * Math.sin((u * Math.PI) / 2) : 0
+    const U = hit ? (1 - Math.cos(q)) / (1 - Math.cos(A)) / 4 : 0, K = hit ? 1 / 4 - U : 1, mom = hit ? Math.sqrt(Math.max(0, K * 4)) : 1
+    let o = line(PX - 50, PY, PX + 50, PY, 'stroke-width="3"')
+    if (n === 4) {
+      const g = Math.acos(1 - 4 * (1 - Math.cos(A))), y = (r) => PY + L * Math.cos(r)
+      o += body(g, 'opacity=".45" stroke-dasharray="5 5"') + '</g>' + [[A, 'h'], [g, '4h']].map(([r, l], i) => line(28 + i * 34, PY + L, 28 + i * 34, y(r), 'stroke-width="2"') + line(20 + i * 34, y(r), PX + L * Math.sin(r), y(r), 'stroke-dasharray="3 5" stroke-opacity=".5"') + `<text x="${28 + i * 34}" y="${y(r) - 7}" text-anchor="middle">${l}</text>`).join('')
+    }
+    o += body(q) + (hit ? dartAt(PX - 6) : '') + '</g>'
+    if (!hit) o += dartAt(66 + 96 * s)
+    if (n === 0) o += arrow(40, PY + L - 24, 60, 'v₀')
+    if (n === 2) o += hit ? arrow(PX + 34, PY + L, 22, 'v₀/4') : arrow(66 + 96 * s - 50, PY + L - 22, 88, 'v₀')
+    o += `<text class="u" x="${PX + 28}" y="${PY + L + 34}" ${n === 0 ? '' : 'display="none"'}>M = 3m</text>`
+    if (!n) return o
+    const bar = (y, l, c, parts) => `<text class="u" x="12" y="${y + 14}" style="font-weight:700;fill:var(${c})">${l}</text><rect x="62" y="${y}" width="${W}" height="18" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4"/>` + parts
+    o += bar(234, '動量', '--a', `<rect x="62" y="234" width="${W * mom}" height="18" rx="3" fill="var(--a)"/>`)
+    o += bar(266, '能量', '--b', `<rect x="62" y="266" width="${W * K}" height="18" fill="var(--b)"/><rect x="${62 + W * K}" y="266" width="${W * U}" height="18" fill="var(--b)" fill-opacity=".35"/>` + (hit ? `<text class="u" x="${62 + W * 0.625}" y="280" text-anchor="middle">生熱、變形 3/4</text>` : ''))
+    o += `<text class="u" x="62" y="302">${hit ? (u > 0.97 ? '位能' : u < 0.05 ? '動能' : '動能＋位能') : '動能'}</text>`
+    return o
+  }
+  player(root, { label: '飛鏢射進吊著的木塊後一起往上擺，下面兩條橫條是動量和能量', picks: ['全部', '一部分', '完全沒有'], steps, view: (n) => (n ? '0 14 380 294' : '0 14 380 222'), draw })
+}
+
+const kinds = { circle, pendulum, rod, dart }
 for (const el of document.querySelectorAll('[data-sim]')) kinds[el.dataset.sim]?.(el)
 }
