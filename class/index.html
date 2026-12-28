@@ -24,7 +24,13 @@
 <p class="loading" id="loading" role="status" data-t="opening" hidden>打開中…</p>
 <div id="admin" hidden>
   <div class="top"><div><strong>老師後台</strong></div><button class="link" id="admin-out">登出</button></div>
+  <section class="wrap one" id="preps" hidden></section>
   <section class="wrap one"><h1 class="t" tabindex="-1">學生</h1><p class="sub" id="admin-sub"></p><ol class="cards" id="students"></ol></section>
+</div>
+<div id="prep" hidden>
+  <div class="top"><div><strong id="p-name"></strong><span id="p-when"></span></div><a class="link" href="./">回後台</a></div>
+  <nav class="tabs jump" id="p-jump" aria-label="跳到"></nav>
+  <article class="wrap one" id="p-body"></article>
 </div>
 <div id="app" hidden>
   <div class="top"><div><strong id="name"></strong><span id="course"></span></div><a class="link" id="back" href="./" hidden>換學生</a><button class="link" id="out" data-t="out">換代碼</button></div>
