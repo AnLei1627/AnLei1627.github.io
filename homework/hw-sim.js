@@ -13,32 +13,36 @@ const css = `
 .sim input[type=range]{flex:1 1 180px;min-width:0;height:44px;accent-color:var(--hw-accent)}
 .sim text{font:italic 17px "Times New Roman",serif;fill:var(--hw-text)}
 .sim text.u{font:15px -apple-system,"Microsoft JhengHei",sans-serif}
-.sim{--a:#2563c9;--b:#c2570c;--p:#7c3aed;--g:#0b7a55;--r:#b3261e}
-@media(prefers-color-scheme:dark){.sim{--a:#7aa8ff;--b:#ffa25e;--p:#c4a5ff;--g:#5fd3a5;--r:#ff8a7d}}
+.sim,.bars{--a:#2563c9;--b:#c2570c;--p:#7c3aed;--g:#0b7a55;--r:#b3261e}
+@media(prefers-color-scheme:dark){.sim,.bars{--a:#7aa8ff;--b:#ffa25e;--p:#c4a5ff;--g:#5fd3a5;--r:#ff8a7d}}
+.bars{display:block;width:100%;max-width:300px;height:auto;margin:6px 0;border-radius:8px;background:var(--hw-bg)}
+.bars text{font:13px -apple-system,"Microsoft JhengHei",sans-serif;fill:var(--hw-text)}
 .sim b.a{color:var(--a)}.sim b.b{color:var(--b)}.sim b.p{color:var(--p)}.sim b.g{color:var(--g)}.sim b.r{color:var(--r)}`
 document.head.append(Object.assign(document.createElement('style'), { textContent: css }))
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** 共用播放器。steps：每步 { say(猜的), end（t 播到多少）, ms（t 走 1 要幾毫秒）}；第 0 步是先猜。draw(step, t) 回傳 SVG 內容 */
+/** 共用播放器。steps：每步 { say(猜的), end（t 播到多少）, ms（t 走 1 要幾毫秒）}；第 0 步是先猜。draw(step, t) 回傳 SVG 內容
+    live 步 { start, rate(t) }：滑桿不是時間，是讓學生自己拖的量（0–1）；時間一直走，draw 的第三個參數是擺了幾個週期 */
 function player(root, { label, picks, steps, view, draw: picture }) {
-  let step = 0, guess = '', t = 0, playing = false, last = 0, id = 0
+  let step = 0, guess = '', t = 0, turns = 0, playing = false, last = 0, id = 0
   root.className = 'sim'
   root.innerHTML = `<p class="say" aria-live="polite"></p><svg role="img" aria-label="${label}"></svg>
 <div class="row pick">${picks.map((x) => `<button type="button">${x}</button>`).join('')}</div>
 <div class="row run"><button type="button" class="play"></button><input type="range" min="0" max="1000" value="0" aria-label="時間"></div>
 <div class="row"><button type="button" class="back">上一步</button><span class="n"></span><button type="button" class="next main">下一步</button></div>`
   const $ = (s) => root.querySelector(s)
-  const done = () => t >= steps[step].end - 1e-6
+  const done = () => !steps[step].live && t >= steps[step].end - 1e-6
   function draw() {
     $('svg').setAttribute('viewBox', view(step))
-    $('svg').innerHTML = picture(step, t)
+    $('svg').innerHTML = picture(step, t, turns)
     $('input').value = (t / (steps[step].end || 1)) * 1000
     $('.play').textContent = playing ? '暫停' : done() ? '再看一次' : '播放'
   }
   function go(n) {
-    step = n; t = 0; playing = !calm && n > 0
+    step = n; t = steps[n].start || 0; turns = 0; playing = !calm && n > 0
     const end = n === steps.length - 1
     $('.say').innerHTML = steps[n].say(guess)
+    $('input').setAttribute('aria-label', steps[n].live || '時間')
     $('.pick').style.display = n ? 'none' : ''
     $('.run').style.display = n ? '' : 'none'
     $('.back').disabled = n === 0
@@ -51,7 +55,9 @@ function player(root, { label, picks, steps, view, draw: picture }) {
     last = performance.now()
     const f = (now) => {
       if (!playing) return
-      t += (now - last) / steps[step].ms; last = now
+      const dt = (now - last) / steps[step].ms; last = now
+      if (steps[step].live) turns += dt * steps[step].rate(t)
+      else t += dt
       if (done()) { t = steps[step].end; playing = false }
       draw(); if (playing) id = requestAnimationFrame(f)
     }
@@ -59,7 +65,7 @@ function player(root, { label, picks, steps, view, draw: picture }) {
   }
   $('.pick').addEventListener('click', (e) => { if (e.target.tagName !== 'BUTTON') return; guess = e.target.textContent; go(1) })
   $('.play').addEventListener('click', () => { if (done()) t = 0; playing = !playing; draw(); if (playing) tick() })
-  $('input').addEventListener('input', (e) => { playing = false; t = (e.target.value / 1000) * steps[step].end; draw() })
+  $('input').addEventListener('input', (e) => { if (!steps[step].live) playing = false; t = (e.target.value / 1000) * steps[step].end; draw() })
   $('.back').addEventListener('click', () => go(step - 1))
   $('.next').addEventListener('click', () => go(step + 1))
   go(0)
@@ -271,6 +277,57 @@ function dart(root) {
   player(root, { label: '飛鏢射進吊著的木塊後一起往上擺，附速度和時間的圖、動量和能量的橫條', picks: ['全部', '一部分', '完全沒有'], steps, view: (n) => views[n], draw })
 }
 
-const kinds = { circle, pendulum, rod, dart }
+// ⑤ 軸釘在桿子的哪裡擺得最快（x＝軸到中心的距離，單位 L；週期單位 2π√(L/g)）
+function pivot(root) {
+  const L = 180, A = (14 * Math.PI) / 180, best = 1 / Math.sqrt(12), T = (x) => Math.sqrt((1 / 12 + x * x) / x), X = (t) => 0.03 + 0.47 * t
+  const TQ = '<b class="b">拉回來的力矩</b>', IN = '<b class="a">難轉的程度</b>'
+  const live = { live: '軸的位置，左邊是桿子中心，右邊是端點', rate: (t) => 1 / T(X(t)), end: 1, ms: 1900 }
+  const steps = [
+    { say: () => '一根均勻的桿子，用一根釘子當軸，讓它擺。<br>釘在端點、靠近中心，還是兩者之間，擺得<b>最快</b>？先猜。', end: 0, ms: 1 },
+    { say: (g) => `${g ? `你猜「${g}」。` : ''}三根一起放手：<b>釘在端點跟中心之間的那根最快</b>，端點慢一點點，靠近中心的慢很多。<br>為什麼兩邊都會變慢？一邊一邊看。`, end: 4 * T(best), ms: 1900 },
+    { ...live, start: (best - 0.03) / 0.47, say: () => `<b>把滑桿往左拖</b>，軸就往中心靠。看下面兩條：<br>${TQ}一路縮到快沒有，因為力臂 <i>x</i> 快變成 0。但${IN}<b>縮到剩 <i>I</i><sub>cm</sub> 就停了</b>，桿子還是有質量要轉。<br>幾乎沒有力拉它回來，所以<b>越來越慢</b>。` },
+    { ...live, start: (best - 0.03) / 0.47, say: () => `<b>這次往右拖</b>，軸往端點靠。<br>${TQ}跟 <i>x</i> 成正比，會變大。但${IN}多出來的 <i>Mx</i>² 跟 <i>x</i> 的<b>平方</b>成正比，<b>長得更快</b>。<br>越來越難轉，所以也變慢了。` },
+    { ...live, start: 1, say: () => `兩邊都慢，最快的在中間。<b>自己拖，找到曲線最低的地方。</b><br>最低點在 <b style="white-space:nowrap"><i>x</i> = <i>L</i>/√12 ≈ 0.29 <i>L</i></b>，剛好是 <i>Mx</i>² 跟 <i>I</i><sub>cm</sub> <b>一樣大</b>的時候。` },
+  ]
+  const word = (x, y, t, c = '', at = 'middle') => `<text class="u" x="${x}" y="${y}" text-anchor="${at}" style="font-weight:700;${c && `fill:var(${c})`}">${t}</text>`
+  /** 桿子中心在 (cx, cy)；軸在中心上面 x·L 的地方 */
+  const bar = (cx, cy, x, q, l = L) => {
+    const py = cy - x * l, at = (r) => [cx + r * Math.sin(q), py + r * Math.cos(q)], [a, b] = at(-(0.5 - x) * l), [c, d] = at((0.5 + x) * l), [e, f] = at(x * l)
+    return line(cx, py, cx, cy + l / 2 + 10, 'stroke-dasharray="4 6" stroke-opacity=".35"') + line(a, b, c, d, 'stroke-width="14" stroke-linecap="round"') + `<path d="M${a} ${b}L${c} ${d}" stroke="var(--hw-hint-bg)" stroke-width="10" stroke-linecap="round"/><circle cx="${e}" cy="${f}" r="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="${cx}" cy="${py}" r="6" fill="var(--r)"/>`
+  }
+  function draw(n, t, turns) {
+    if (n < 2) return [[0.5, '端點'], [best, '兩者之間'], [0.05, '靠近中心']].map(([x, name], i) => {
+      const cx = 65 + i * 125, k = t / T(x)
+      return bar(cx, 112, x, A * Math.cos(2 * Math.PI * k), 170) + word(cx, 232, name) + (n ? `<text class="u" x="${cx}" y="253" text-anchor="middle">來回 ${Math.floor(k + 1e-6)} 次</text>` : '')
+    }).join('')
+    const x = X(t), q = A * Math.cos(2 * Math.PI * turns), cx = 85, cy = 112, ratio = T(x) / T(best)
+    let o = bar(cx, cy, x, q) + word(cx, 236, `x = ${x.toFixed(2)} L`) + word(282, 236, `週期是最快的 ${ratio.toFixed(2)} 倍`)
+    if (n < 4) {
+      const W = 176, bx = 192, rect = (y, x0, w, c, op = 1) => `<rect x="${bx + x0}" y="${y}" width="${w}" height="24" fill="var(${c})" fill-opacity="${op}"/>`, box = (y) => `<rect x="${bx}" y="${y}" width="${W}" height="24" rx="2" fill="none" stroke="currentColor" stroke-opacity=".5"/>`
+      o += word(bx, 48, '拉回來的力矩', '--b', 'start') + rect(56, 0, 2 * x * W, '--b') + box(56)
+      o += word(bx, 126, '難轉的程度', '--a', 'start') + rect(134, 0, W / 4, '--a') + rect(134, W / 4, 3 * x * x * W, '--a', 0.45) + box(134)
+      return o + `<text class="u" x="${bx + W / 8}" y="176" text-anchor="middle">Icm</text>` + (x > 0.17 ? `<text class="u" x="${bx + W / 4 + 1.5 * x * x * W}" y="176" text-anchor="middle">Mx²</text>` : '')
+    }
+    const gx = (a) => 200 + a * 320, gy = (a) => 172 - (T(a) / T(best) - 1) * 125
+    let d = ''
+    for (let a = 0.058; a <= 0.5001; a += 0.004) d += `${d ? 'L' : 'M'}${gx(a)} ${gy(a)}`
+    o += line(200, 190, 368, 190, 'stroke-width="1.6"') + line(200, 190, 200, 34, 'stroke-width="1.6"') + '<text x="182" y="44">T</text><text x="362" y="210">x</text>' + `<path d="${d}" fill="none" stroke="var(--b)" stroke-width="3"/>`
+    o += line(gx(best), gy(best), gx(best), 190, 'stroke-dasharray="4 4"') + `<text class="u" x="${gx(best)}" y="208" text-anchor="middle">0.29 L</text>`
+    return o + (gy(x) > 30 ? `<circle cx="${gx(x)}" cy="${gy(x)}" r="7" fill="var(--r)"/>` : word(gx(x) + 8, 30, '↑ 高到畫不下', '--r', 'start'))
+  }
+  player(root, { label: '一根桿子繞著釘子擺，可以改變釘子的位置', picks: ['端點', '兩者之間', '靠近中心'], steps, view: (n) => (n === 0 ? '0 10 380 230' : n === 1 ? '0 10 380 250' : '0 10 380 234'), draw })
+}
+
+/** 題目裡的 AP 格子長條圖：<span data-bars="飛鏢,木塊|飛鏢,木塊"></span>，左邊動量 6 格、右邊動能 9 格 */
+function bars(el) {
+  const Y = 122, h = 11, w = 48
+  const chart = (x0, rows, title, v) => `<text x="${x0 + w}" y="15" text-anchor="middle" style="font-weight:700">${title}</text>` + v.map((k, i) => `<rect x="${x0 + i * w + 8}" y="${Y - k * h}" width="${w - 16}" height="${k * h}" fill="var(${i ? '--p' : '--a'})"/><text x="${x0 + (i + 0.5) * w}" y="${Y + 15}" text-anchor="middle">${i ? 'block' : 'dart'}</text>`).join('')
+    + Array.from({ length: rows }, (_, i) => line(x0, Y - (i + 1) * h, x0 + 2 * w, Y - (i + 1) * h, 'stroke-opacity=".35"')).join('') + line(x0, Y, x0 + 2 * w, Y, 'stroke-width="2"') + line(x0, Y, x0, Y - 9 * h - 4, 'stroke-width="2"')
+  const [p, k] = el.dataset.bars.split('|').map((a) => a.split(',').map(Number))
+  el.innerHTML = `<svg class="bars" viewBox="0 0 280 144" role="img" aria-label="momentum: dart ${p[0]}, block ${p[1]}; kinetic energy: dart ${k[0]}, block ${k[1]}" style="color:var(--hw-text)">${chart(20, 6, 'Momentum', p)}${chart(164, 9, 'Kinetic energy', k)}</svg>`
+}
+
+const kinds = { circle, pendulum, rod, dart, pivot }
+for (const el of document.querySelectorAll('[data-bars]')) bars(el)
 for (const el of document.querySelectorAll('[data-sim]')) kinds[el.dataset.sim]?.(el)
 }
