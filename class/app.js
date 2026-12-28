@@ -1,6 +1,7 @@
 // 學生上課紀錄（TutorBoard repo 的 class-cf/web，部署時複製到 github.io 的 class/）。
 // 這裡沒有任何學生資料：代碼對了，雲端（class-cf/src）才給內容。
 // 老師代碼進來先看到學生清單；選了學生，網址多 ?s=編號（重新整理、上一頁都照網址）。編號不是秘密：沒有老師代碼打不開。
+// ?p=編號＝一堂的備課（只有老師代碼打得開）。
 // 網址 # 後面：空白＝最新一堂、#2026-12-21＝那一堂、#2026-12-21/p3＝那一堂的白板第 3 頁（放大檢視）、#list＝所有上課紀錄、#boards＝所有白板
 const API = document.querySelector('meta[name=api]').content
 const KEY = 'class.code'
@@ -54,10 +55,12 @@ function firstLang() {
 }
 
 let data = null
+let loadedAt = 0
 let shown = null // 目前畫出來的是哪一堂（同一堂開關白板檢視時不重畫）
 let viewerPushed = false // 白板檢視是在這個頁面裡點開的（關掉＝上一頁）
 
 const picked = new URLSearchParams(location.search).get('s') // 老師選的學生
+const pickedPrep = new URLSearchParams(location.search).get('p') // 老師選的備課
 
 const el = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props)
@@ -71,7 +74,7 @@ const when = (l) => `${l.n ? `${T.nth(l.n)}${T.sep}` : ''}${T.day(l)}`
 const pages = (l) => l.boards?.length ?? 0
 
 function show(which) {
-  for (const id of ['gate', 'loading', 'admin', 'app']) $(id).hidden = id !== which
+  for (const id of ['gate', 'loading', 'admin', 'prep', 'app']) $(id).hidden = id !== which
 }
 
 function askCode(message = '') {
@@ -89,7 +92,7 @@ function askCode(message = '') {
 async function open(code) {
   let r
   try {
-    r = await fetch(`${API}/open`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, ...(picked ? { student: picked } : {}) }) })
+    r = await fetch(`${API}/open`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, ...(picked ? { student: picked } : {}), ...(pickedPrep ? { prep: pickedPrep } : {}) }) })
   } catch {
     return T.offline
   }
@@ -100,6 +103,7 @@ async function open(code) {
   }
   if (!r.ok) return T.down
   data = await r.json()
+  loadedAt = Date.now()
   store.set(code)
   const lang = data.lang === 'en' ? 'en' : 'zh'
   // 老師看學生的畫面時不記：老師自己的輸入代碼頁還是中文
@@ -110,6 +114,10 @@ async function open(code) {
 
 /** 代碼對了 → 老師看學生清單，學生（或老師選好學生）看上課紀錄 */
 function enter() {
+  if (data.prep) {
+    renderPrep()
+    return show('prep')
+  }
   if (data.students) {
     renderStudents()
     return show('admin')
@@ -121,7 +129,56 @@ function enter() {
   show('app')
 }
 
+// ---- 備課：清單在學生清單上面，點進去是重點＋整份講義。只有中文（只有老師看）
+const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' })
+const stageChip = (s) => el('span', { className: `chip${s.startsWith('待確認') ? ' wait' : ''}`, textContent: s })
+function renderPreps() {
+  const all = data.preps ?? []
+  const now = today()
+  const groups = [['今天的課', all.filter((p) => p.date === now)], ['接下來', all.filter((p) => p.date > now).reverse()], ['之前備的課', all.filter((p) => p.date < now)]]
+  $('preps').hidden = !all.length
+  $('preps').replaceChildren(...groups.filter(([, g]) => g.length).flatMap(([title, g]) => [
+    el('h2', { textContent: title }),
+    el('ol', { className: 'cards' }, ...g.map((p) => el('li', {}, el('a', { className: 'card stu', href: `?p=${p.id}` },
+      el('span', { className: 'cb' },
+        el('span', { className: 'sn' }, el('strong', { textContent: p.name }), el('span', { textContent: `${p.date === now ? '' : `${p.day}（${p.weekday}）`}${p.time}` })),
+        html('span', p.titleHtml, { className: 'sl' }),
+        el('span', { className: 'chips' }, p.n ? chip(`第 ${p.n} 堂`) : null, p.stage ? stageChip(p.stage) : null)),
+      el('span', { className: 'go', ariaHidden: 'true', textContent: '›' }))))),
+  ]))
+}
+function renderPrep() {
+  const p = data
+  document.title = `${p.day} ${p.name} 備課`
+  $('p-name').textContent = p.name
+  $('p-when').textContent = `${p.day}（${p.weekday}）${p.time}`
+  const at = new Date(p.updated).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
+  const to = (label, id) => el('button', { type: 'button', textContent: label, onclick: () => document.getElementById(id).scrollIntoView({ block: 'start' }) })
+  $('p-jump').replaceChildren(to('重點', 'p-top'), ...p.pages.map((g, i) => to(`${i + 1} ${g.title}`, `p-${i + 1}`)))
+  const all = el('button', { type: 'button', className: 'btn second', textContent: '展開全部解答' })
+  all.addEventListener('click', () => {
+    const on = all.textContent.startsWith('展開')
+    for (const d of $('p-body').querySelectorAll('.pcard details')) d.open = on
+    all.textContent = on ? '收起全部解答' : '展開全部解答'
+  })
+  const sum = (g) => g.cards.reduce((a, c) => a + c.minutes, 0)
+  $('p-body').replaceChildren(
+    el('header', { id: 'p-top' },
+      html('h1', p.titleHtml, { className: 't', tabIndex: -1 }),
+      el('p', { className: 'chips' }, p.n ? chip(`第 ${p.n} 堂`) : null, p.stage ? stageChip(p.stage) : null, chip(`${at} 放上來`))),
+    p.focusHtml ? html('section', p.focusHtml, { className: 'pmd focus' }) : null,
+    p.planHtml ? el('details', { className: 'plan', open: !p.focusHtml }, el('summary', { textContent: '完整課案（時間分配、作業結果、課前檢查）' }), html('div', p.planHtml, { className: 'pmd' })) : null,
+    p.pages.length ? el('p', { className: 'row' }, all) : el('div', { className: 'none', textContent: '這堂還沒有講義' }),
+    ...p.pages.map((g, i) => el('section', { id: `p-${i + 1}`, className: 'ppage' },
+      el('h2', {}, `${i + 1}　${g.title}`, sum(g) ? el('span', { textContent: `${sum(g)} 分` }) : null),
+      ...g.cards.map((c) => el('div', { className: `pcard${c.level === '進階' ? ' hard' : ''}` },
+        g.cards.length > 1 || c.minutes ? el('p', { className: 'pc' }, html('span', c.titleHtml), c.minutes ? el('span', { textContent: `${c.minutes} 分` }) : null) : null,
+        html('div', c.html, { className: 'pmd' }))))))
+  for (const im of $('p-body').querySelectorAll('img[data-file]')) im.src = fileUrl(im.dataset.file) // 不用 lazy：邊捲邊長高，按頁名會跳錯位置
+}
+
 function renderStudents() {
+  renderPreps()
   document.title = '學生'
   $('admin-sub').textContent = data.students.length ? `${data.students.length} 位，最近上課的在上面。點一位，看到的就是他打開的畫面。` : '還沒有學生上架。'
   $('students').replaceChildren(...data.students.map((s) => el('li', {}, el('a', { className: 'card stu', href: `?s=${s.sid}` },
@@ -322,6 +379,15 @@ addEventListener('hashchange', () => {
 })
 // 檔案連結 6 小時過期：放著很久再回來就重新拿一次（也會看到新放上來的課）
 document.addEventListener('visibilitychange', async () => {
+  // 後台、備課：切去 Claude 改完再切回來，就看到新的
+  if (!document.hidden && data && !data.lessons && Date.now() - loadedAt > 20_000 && store.get()) {
+    const old = data
+    const y = scrollY
+    if (await open(store.get())) { data ??= old; return }
+    if (data.prep && data.updated === old.updated && old.expires - Date.now() > 3600_000) { data = old; return }
+    enter()
+    return scrollTo(0, y)
+  }
   if (document.hidden || !data?.lessons || data.expires - Date.now() > 5 * 3600_000) return
   const y = scrollY
   const code = store.get()
