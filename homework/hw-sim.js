@@ -281,26 +281,32 @@ function dart(root) {
 function pivot(root) {
   const L = 180, A = (14 * Math.PI) / 180, best = 1 / Math.sqrt(12), T = (x) => Math.sqrt((1 / 12 + x * x) / x), X = (t) => 0.03 + 0.47 * t
   const TQ = '<b class="b">拉回來的力矩</b>', IN = '<b class="a">難轉的程度</b>'
-  const live = { live: '軸的位置，左邊是桿子中心，右邊是端點', rate: (t) => 1 / T(X(t)), end: 1, ms: 1900 }
+  const live = { live: '軸的位置，左邊是質心，右邊是端點', rate: (t) => 1 / T(X(t)), end: 1, ms: 1900 }
   const steps = [
-    { say: () => '一根均勻的桿子，用一根釘子當軸，讓它擺。<br>釘在端點、靠近中心，還是兩者之間，擺得<b>最快</b>？先猜。', end: 0, ms: 1 },
-    { say: (g) => `${g ? `你猜「${g}」。` : ''}三根一起放手：<b>釘在端點跟中心之間的那根最快</b>，端點慢一點點，靠近中心的慢很多。<br>為什麼兩邊都會變慢？一邊一邊看。`, end: 4 * T(best), ms: 1900 },
-    { ...live, start: (best - 0.03) / 0.47, say: () => `<b>把滑桿往左拖</b>，軸就往中心靠。看下面兩條：<br>${TQ}一路縮到快沒有，因為力臂 <i>x</i> 快變成 0。但${IN}<b>縮到剩 <i>I</i><sub>cm</sub> 就停了</b>，桿子還是有質量要轉。<br>幾乎沒有力拉它回來，所以<b>越來越慢</b>。` },
-    { ...live, start: (best - 0.03) / 0.47, say: () => `<b>這次往右拖</b>，軸往端點靠。<br>${TQ}跟 <i>x</i> 成正比，會變大。但${IN}多出來的 <i>Mx</i>² 跟 <i>x</i> 的<b>平方</b>成正比，<b>長得更快</b>。<br>越來越難轉，所以也變慢了。` },
+    { say: () => '一根均勻的桿子繞著釘子擺。<br><b class="r">紅點是軸（pivot）</b>：釘住不動的地方。<br><b>黑白圓是質心（cm）</b>：桿子的正中間，重力作用在這裡。<br>軸釘在端點、靠近質心，還是兩者之間，擺得<b>最快</b>？先猜。', end: 0, ms: 1 },
+    { say: (g) => `${g ? `你猜「${g}」。` : ''}三根一起放手：<b>軸在端點和質心之間的那根最快</b>，在端點的慢一點點，靠近質心的慢很多。<br>為什麼兩邊都會變慢？一邊一邊看。`, end: 4 * T(best), ms: 1900 },
+    { ...live, start: (best - 0.03) / 0.47, say: () => `<b>把滑桿往左拖</b>，<b class="r">軸</b>就往<b>質心</b>靠，距離 <i>x</i> 變小。<br>${TQ}一路縮到快沒有，因為力臂 <i>x</i> 快變成 0。但${IN}<b>縮到剩 <i>I</i><sub>cm</sub> 就停了</b>，桿子還是有質量要轉。<br>幾乎沒有力拉它回來，所以<b>越來越慢</b>。` },
+    { ...live, start: (best - 0.03) / 0.47, say: () => `<b>這次往右拖</b>，<b class="r">軸</b>離<b>質心</b>越來越遠，<i>x</i> 變大。<br>${TQ}跟 <i>x</i> 成正比，會變大。但${IN}多出來的 <i>Mx</i>² 跟 <i>x</i> 的<b>平方</b>成正比，<b>長得更快</b>。<br>越來越難轉，所以也變慢了。` },
     { ...live, start: 1, say: () => `兩邊都慢，最快的在中間。<b>自己拖，找到曲線最低的地方。</b><br>最低點在 <b style="white-space:nowrap"><i>x</i> = <i>L</i>/√12 ≈ 0.29 <i>L</i></b>，剛好是 <i>Mx</i>² 跟 <i>I</i><sub>cm</sub> <b>一樣大</b>的時候。` },
   ]
   const word = (x, y, t, c = '', at = 'middle') => `<text class="u" x="${x}" y="${y}" text-anchor="${at}" style="font-weight:700;${c && `fill:var(${c})`}">${t}</text>`
   /** 桿子中心在 (cx, cy)；軸在中心上面 x·L 的地方 */
-  const bar = (cx, cy, x, q, l = L) => {
+  const bar = (cx, cy, x, q, l = L, full = true) => {
     const py = cy - x * l, at = (r) => [cx + r * Math.sin(q), py + r * Math.cos(q)], [a, b] = at(-(0.5 - x) * l), [c, d] = at((0.5 + x) * l), [e, f] = at(x * l)
-    return line(cx, py, cx, cy + l / 2 + 10, 'stroke-dasharray="4 6" stroke-opacity=".35"') + line(a, b, c, d, 'stroke-width="14" stroke-linecap="round"') + `<path d="M${a} ${b}L${c} ${d}" stroke="var(--hw-hint-bg)" stroke-width="10" stroke-linecap="round"/><circle cx="${e}" cy="${f}" r="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="${cx}" cy="${py}" r="6" fill="var(--r)"/>`
+    return line(cx, py, cx, cy + l / 2 + 10, 'stroke-dasharray="4 6" stroke-opacity=".35"') + line(a, b, c, d, 'stroke-width="14" stroke-linecap="round"') + `<path d="M${a} ${b}L${c} ${d}" stroke="var(--hw-hint-bg)" stroke-width="10" stroke-linecap="round"/>`
+      + (full ? `<path d="M${cx} ${py}L${e} ${f}" stroke="var(--b)" stroke-width="4"/>` : '')
+      // 質心：工程圖那種黑白四分圓；軸：紅色釘子
+      + `<circle cx="${e}" cy="${f}" r="7" fill="var(--hw-bg)" stroke="currentColor" stroke-width="1.8"/><path d="M${e} ${f}v-7a7 7 0 0 1 7 7zM${e} ${f}v7a7 7 0 0 1 -7 -7z" fill="currentColor"/>`
+      + `<circle cx="${cx}" cy="${py}" r="7" fill="var(--r)" stroke="var(--hw-bg)" stroke-width="1.5"/>`
+      + word(cx - 13, py + 5, full ? '軸 pivot' : '軸', '--r', 'end') + word(Math.max(e, cx) + 13, f + 5, full ? '質心 cm' : '質心', '', 'start')
+      + (full && x > 0.17 ? `<text x="${(cx + e) / 2 + 13}" y="${(py + f) / 2 + 3}" style="fill:var(--b);font-weight:700">x</text>` : '')
   }
   function draw(n, t, turns) {
-    if (n < 2) return [[0.5, '端點'], [best, '兩者之間'], [0.05, '靠近中心']].map(([x, name], i) => {
+    if (n < 2) return [[0.5, '端點'], [best, '兩者之間'], [0.05, '靠近質心']].map(([x, name], i) => {
       const cx = 65 + i * 125, k = t / T(x)
-      return bar(cx, 112, x, A * Math.cos(2 * Math.PI * k), 170) + word(cx, 232, name) + (n ? `<text class="u" x="${cx}" y="253" text-anchor="middle">來回 ${Math.floor(k + 1e-6)} 次</text>` : '')
+      return bar(cx, 112, x, A * Math.cos(2 * Math.PI * k), 170, false) + word(cx, 232, name) + (n ? `<text class="u" x="${cx}" y="253" text-anchor="middle">來回 ${Math.floor(k + 1e-6)} 次</text>` : '')
     }).join('')
-    const x = X(t), q = A * Math.cos(2 * Math.PI * turns), cx = 85, cy = 112, ratio = T(x) / T(best)
+    const x = X(t), q = A * Math.cos(2 * Math.PI * turns), cx = 78, cy = 112, ratio = T(x) / T(best)
     let o = bar(cx, cy, x, q) + word(cx, 236, `x = ${x.toFixed(2)} L`) + word(282, 236, `週期是最快的 ${ratio.toFixed(2)} 倍`)
     if (n < 4) {
       const W = 176, bx = 192, rect = (y, x0, w, c, op = 1) => `<rect x="${bx + x0}" y="${y}" width="${w}" height="24" fill="var(${c})" fill-opacity="${op}"/>`, box = (y) => `<rect x="${bx}" y="${y}" width="${W}" height="24" rx="2" fill="none" stroke="currentColor" stroke-opacity=".5"/>`
@@ -315,7 +321,7 @@ function pivot(root) {
     o += line(gx(best), gy(best), gx(best), 190, 'stroke-dasharray="4 4"') + `<text class="u" x="${gx(best)}" y="208" text-anchor="middle">0.29 L</text>`
     return o + (gy(x) > 30 ? `<circle cx="${gx(x)}" cy="${gy(x)}" r="7" fill="var(--r)"/>` : word(gx(x) + 8, 30, '↑ 高到畫不下', '--r', 'start'))
   }
-  player(root, { label: '一根桿子繞著釘子擺，可以改變釘子的位置', picks: ['端點', '兩者之間', '靠近中心'], steps, view: (n) => (n === 0 ? '0 10 380 230' : n === 1 ? '0 10 380 250' : '0 10 380 234'), draw })
+  player(root, { label: '一根桿子繞著釘子擺，可以改變釘子的位置', picks: ['端點', '兩者之間', '靠近質心'], steps, view: (n) => (n === 0 ? '0 10 380 230' : n === 1 ? '0 10 380 250' : '0 10 380 234'), draw })
 }
 
 /** 題目裡的 AP 格子長條圖：<span data-bars="飛鏢,木塊|飛鏢,木塊"></span>，左邊動量 6 格、右邊動能 9 格 */
