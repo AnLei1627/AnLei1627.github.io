@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AP Physics C 力學｜12/28 作業</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="hw2.css">
+</head>
+<body>
+<h1>AP Physics C 力學｜12/28 作業</h1>
+<p class="hw-subtitle">1/4（一）上課前完成，5 個動畫＋10 題選擇題，約 40 分鐘</p>
+<p>第 17 堂：單擺、桿子當擺、飛鏢射木塊、軸的位置、從一點走到另一點的時間。這次每一組前面都有動畫，看完再做題。</p>
+<div class="hw-hint">
+<strong>寫法：</strong>先按完那一組的動畫（第一步會請你先猜，猜錯沒關係，不會記錄），再做下面的題目。題目全部是選擇題，先在紙上列式算完再選，不要用猜的；算的過程不用交。</div>
+<div class="hw-hint">
+<strong>起點只有這些：</strong>$\sum\tau=I\alpha$、$I=I_{cm}+Md^2$、均勻細桿 $I_{cm}=\tfrac1{12}ML^2$、小角度 $\sin\theta\approx\theta$、動量守恆、能量守恆。其他的式子都從這裡推出來。</div>
+<div class="hw-topbar">
+  <label for="hw-name">學生姓名</label>
+  <input type="text" id="hw-name" placeholder="請輸入姓名" autocomplete="off">
+  <span id="hw-saved-indicator"></span>
+</div>
+<p class="hw-mode-note" style="margin-top:-6px">作答會自動存在這台裝置上，關掉頁面再打開也還在。</p>
+<ul class="hw-toc">
+  <li><a href="#circle">1 從一點走到另一點的時間</a></li>
+  <li><a href="#pendulum">2–3 兩個單擺</a></li>
+  <li><a href="#rod">4–5 細桿和單擺</a></li>
+  <li><a href="#dart">6–8 飛鏢射木塊</a></li>
+  <li><a href="#pivot">9–10 軸的位置</a></li>
+  <li><a href="#hw-submit">送出</a></li>
+</ul>
+
+<div class="hw-card" id="circle">
+<h3>1　從一點走到另一點，要多久？</h3>
+<p class="hw-hint">簡諧運動不是等速，不能用距離的比例算時間。先看動畫怎麼把它變成圓周運動。</p>
+<div data-sim="circle"></div>
+<div class="hw-q" data-qid="SH1" data-type="mcq">
+  <div class="hw-prompt"><strong>1.</strong>（單位圓） A block oscillates in simple harmonic motion with amplitude $A$ and period $T$. During one full cycle, for what fraction of the time is the block within $\tfrac12A$ of its equilibrium position, $|x|<\tfrac12A$?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $\dfrac12$</div>
+    <div data-value="B">(B) $\dfrac16$</div>
+    <div data-value="C">(C) $\dfrac13$</div>
+    <div data-value="D">(D) $\dfrac23$</div>
+  </div>
+</div>
+</div>
+
+<div class="hw-card" id="pendulum">
+<h3>2–3　兩個單擺</h3>
+<p class="hw-hint">每次只改一樣東西，看週期有沒有變。</p>
+<div data-sim="pendulum"></div>
+<div class="hw-q" data-qid="SP1" data-type="mcq">
+  <div class="hw-prompt"><strong>2.</strong>（單擺的週期） Simple pendulum $P$ has a bob of mass $m$ and a string of length $L$. It is released from rest at an angle of $4^\circ$ and has period $T$. Simple pendulum $Q$ has a bob of mass $3m$ and a string of length $\tfrac14L$, and is released from rest at $8^\circ$. What is the period of pendulum $Q$?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $\dfrac{T}{2}$</div>
+    <div data-value="B">(B) $\dfrac{\sqrt3}{2}\,T$</div>
+    <div data-value="C">(C) $T$</div>
+    <div data-value="D">(D) $\dfrac{T}{4}$</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="SP2" data-type="mcq">
+  <div class="hw-prompt"><strong>3.</strong>（說理由） Two simple pendulums have strings of the same length, but one has a heavier bob. Both are released from the same small angle. Which of the following correctly explains why they have the same period?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) The gravitational force on each bob is the same, so the restoring forces are the same.</div>
+    <div data-value="B">(B) The tension in each string cancels the weight of the bob, so the mass has no effect.</div>
+    <div data-value="C">(C) The heavier bob has a larger acceleration, which makes up for its larger inertia.</div>
+    <div data-value="D">(D) The heavier bob has a larger restoring force and larger inertia, by the same factor.</div>
+  </div>
+</div>
+</div>
+
+<div class="hw-card" id="rod">
+<h3>4–5　細桿和單擺比賽</h3>
+<p class="hw-hint">兩樣東西都要看：重力的力矩，還有轉動慣量。只看一樣會選錯。</p>
+<div data-sim="rod"></div>
+<div class="hw-q" data-qid="PP1" data-type="mcq">
+  <div class="hw-prompt"><strong>4.</strong>（桿子下端多一顆球） A uniform rod of mass $M$ and length $L$ swings through small angles about a pivot at its upper end. A small sphere, also of mass $M$, is then attached to the lower end of the rod. How does the new period compare with the period of the rod alone, and why?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) It is shorter, because the gravitational torque about the pivot increases.</div>
+    <div data-value="B">(B) It is longer, because the rotational inertia increases by a larger factor than the gravitational torque.</div>
+    <div data-value="C">(C) It is the same, because the period of a pendulum does not depend on its mass.</div>
+    <div data-value="D">(D) It is longer, because the gravitational torque increases by a larger factor than the rotational inertia.</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="PP2" data-type="mcq">
+  <div class="hw-prompt"><strong>5.</strong>（跟桿子同步的單擺） A uniform rod of length $1.2$ m swings through small angles about a pivot at one end. What is the length of a simple pendulum that has the same period as the rod?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $0.40$ m</div>
+    <div data-value="B">(B) $0.60$ m</div>
+    <div data-value="C">(C) $0.80$ m</div>
+    <div data-value="D">(D) $1.2$ m</div>
+  </div>
+</div>
+</div>
+
+<div class="hw-card" id="dart">
+<h3>6–8　飛鏢射木塊</h3>
+<p class="hw-hint">先把過程切成兩段，再決定每一段用哪個守恆。</p>
+<div data-sim="dart"></div>
+<div class="hw-q" data-qid="BP1" data-type="mcq">
+  <div class="hw-prompt"><strong>6.</strong>（擺多高） A dart of mass $m$ moving horizontally with speed $v_0$ sticks in a block of mass $2m$ that hangs at rest from a light string. To what maximum height does the block rise above its initial position?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $\dfrac{v_0^2}{6g}$</div>
+    <div data-value="B">(B) $\dfrac{v_0^2}{2g}$</div>
+    <div data-value="C">(C) $\dfrac{v_0^2}{9g}$</div>
+    <div data-value="D">(D) $\dfrac{v_0^2}{18g}$</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="BP2" data-type="mcq">
+  <div class="hw-prompt"><strong>7.</strong>（哪個守恆） After the dart has come to rest relative to the block, the block and dart swing upward together. Which of the following is correct for the upward swing?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) The mechanical energy of the block–dart–Earth system is constant, but the momentum of the block and dart changes.</div>
+    <div data-value="B">(B) The mechanical energy of the block–dart–Earth system and the momentum of the block and dart are both constant.</div>
+    <div data-value="C">(C) The momentum of the block and dart is constant, but the mechanical energy of the block–dart–Earth system decreases.</div>
+    <div data-value="D">(D) The mechanical energy of the block–dart–Earth system and the momentum of the block and dart both decrease, because the collision was inelastic.</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="BP3" data-type="mcq">
+  <div class="hw-prompt"><strong>8.</strong>（數格子） A dart of mass $2m$ slides on a horizontal frictionless surface and sticks in a block of mass $m$ that is initially at rest. The bar charts show the momentum and kinetic energy of each object just before the collision.<span data-bars="6,0|9,0"></span>Which bar charts, drawn to the same scales, are correct just after the dart has come to rest relative to the block?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) <span data-bars="4,2|6,3"></span></div>
+    <div data-value="B">(B) <span data-bars="4,2|4,2"></span></div>
+    <div data-value="C">(C) <span data-bars="3,3|3,3"></span></div>
+    <div data-value="D">(D) <span data-bars="2,1|4,2"></span></div>
+  </div>
+</div>
+</div>
+
+<div class="hw-card" id="pivot">
+<h3>9–10　把軸釘在桿子的哪裡？</h3>
+<p class="hw-hint">第 10 題自己列式：$I$ 用平行軸定理，力臂是軸到質心的距離。算完可以回動畫拖拖看，檢查對不對。</p>
+<div data-sim="pivot"></div>
+<div class="hw-q" data-qid="PV1" data-type="mcq">
+  <div class="hw-prompt"><strong>9.</strong>（軸靠近質心） A uniform rod of mass $M$ and length $L$ swings through small angles about a pivot. The pivot is moved closer and closer to the center of mass of the rod, and the period becomes very long. Which of the following explains this result? Consider the torque when the rod is displaced by the same small angle each time.</div>
+  <div class="hw-options">
+    <div data-value="A">(A) The restoring torque stays constant, while the rotational inertia about the pivot becomes very large.</div>
+    <div data-value="B">(B) The restoring torque and the rotational inertia about the pivot both approach zero.</div>
+    <div data-value="C">(C) The restoring torque approaches zero, while the rotational inertia about the pivot approaches $\tfrac1{12}ML^2$.</div>
+    <div data-value="D">(D) The restoring torque becomes very large, while the rotational inertia about the pivot approaches zero.</div>
+  </div>
+</div>
+<div class="hw-q" data-qid="PV2" data-type="mcq">
+  <div class="hw-prompt"><strong>10.</strong>（另一個一樣快的位置） A uniform rod of length $L$ has period $T$ when it swings through small angles about a pivot at one end, a distance $\tfrac12L$ from its center of mass. At what other distance between the pivot and the center of mass is the period also $T$?</div>
+  <div class="hw-options">
+    <div data-value="A">(A) $\dfrac{L}{12}$</div>
+    <div data-value="B">(B) $\dfrac{L}{6}$</div>
+    <div data-value="C">(C) $\dfrac{L}{\sqrt{12}}$</div>
+    <div data-value="D">(D) $\dfrac{L}{3}$</div>
+  </div>
+</div>
+</div>
+
+<div class="hw-card" id="unsure">
+<h3>（選填）哪幾題沒把握？</h3>
+<div class="hw-q" data-qid="unsure" data-type="text">
+  <div class="hw-prompt">寫題號就好，例如「2、9」。下週上課會先看這幾題。</div>
+</div>
+</div>
+
+
+<div class="hw-submit-section" id="hw-submit">
+<h2>送出</h2>
+<p class="hw-hint">寫到一半可以按「暫存到雲端」；全部寫完按「正式送出」。送出後會顯示「老師已收到」和回條編號；之後想修改可以再送，每一版都會保留。</p>
+<div class="hw-submit-row">
+  <button type="button" class="hw-draft-btn hw-btn hw-btn-secondary">☁️ 暫存到雲端</button>
+  <button type="button" class="hw-submit-btn hw-btn">正式送出</button>
+  <button type="button" class="hw-fallback-btn hw-btn hw-btn-secondary">顯示摘要（備用）</button>
+  <span class="hw-mode-note"></span>
+</div>
+<div class="hw-submit-result"></div>
+</div>
+
+<footer class="hw-footer">題目僅供課程練習使用</footer>
+
+<script>
+window.HW_ID = "2026-12-28";
+// Google Apps Script Web App 的 /exec 網址（跟 physics-sims 的作業共用同一個收件表）
+window.HW_SUBMIT_ENDPOINT = "https://script.google.com/macros/s/AKfycbxGULVaq2fIUqSNY1HeWRH7FRf94tdr4d1lfi90WvDQ2wTQmcYCrAummLBiccWdLjdm/exec";
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="hw-sim.js"></script>
+<script defer src="hw2.js"></script>
+</body>
+</html>
