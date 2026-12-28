@@ -19,27 +19,66 @@ const css = `
 document.head.append(Object.assign(document.createElement('style'), { textContent: css }))
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function circle(root) {
-  const CX = 190, CY = 142, R = 112, Y = 330
-  let step = 0, guess = '', t = 0, playing = false, last = 0 // t：幾個週期
-  const steps = [
-    { say: () => '方塊接在彈簧上，從 <i>x</i> = <i>A</i> 放手往左走。<br><b class="a"><i>A</i> → <i>A</i>/2</b> 和 <b class="b"><i>A</i>/2 → 0</b> 一樣長。哪一段花的時間比較久？先猜，猜錯沒關係。', end: 0 },
-    { say: () => `${guess ? `你猜「${guess}」。看一次：` : ''}每隔<b>一樣的時間</b>留一個影子。<br>數格子：<b class="a">外面這段 4 格</b>，<b class="b">裡面這段 2 格</b>。剛放手時走得慢，所以外面比較久。`, end: 1 / 4 },
-    { say: () => '到底久多少？在方塊正上方畫一個半徑 <i>A</i> 的圓，讓一個點<b>等速</b>繞圈。<br>看虛線：方塊永遠在這個點的正下方。拖下面的滑桿試試看。', end: 1 },
-    { say: () => '點轉了角度 <i>θ</i>，虛線往下就是方塊的位置：<b><i>x</i> = <i>A</i> cos <i>θ</i></b>。<br>點是等速的，轉一圈 360° 就是一個週期 <i>T</i>。所以<b>看角度就知道時間</b>。', end: 1 },
-    { say: () => '方塊到 <i>A</i>/2 時 cos <i>θ</i> = 1/2，<i>θ</i> = 60°。<br><b class="a">60° 是一圈的 1/6 → <i>T</i>/6</b>。剩下到 90° 只有 <b class="b">30°，一圈的 1/12 → <i>T</i>/12</b>。一樣長的路，外面花兩倍的時間。', end: 1 / 4 },
-  ]
+/** 共用播放器。steps：每步 { say(猜的), end（t 播到多少）, ms（t 走 1 要幾毫秒）}；第 0 步是先猜。draw(step, t) 回傳 SVG 內容 */
+function player(root, { label, picks, steps, view, draw: picture }) {
+  let step = 0, guess = '', t = 0, playing = false, last = 0, id = 0
   root.className = 'sim'
-  root.innerHTML = `<p class="say" aria-live="polite"></p><svg viewBox="0 0 380 392" role="img" aria-label="方塊在彈簧上來回，上面的圓有一個等速繞圈的點，點的正下方就是方塊"></svg>
-<div class="row pick">${['外面那段', '一樣久', '裡面那段'].map((x) => `<button type="button">${x}</button>`).join('')}</div>
+  root.innerHTML = `<p class="say" aria-live="polite"></p><svg role="img" aria-label="${label}"></svg>
+<div class="row pick">${picks.map((x) => `<button type="button">${x}</button>`).join('')}</div>
 <div class="row run"><button type="button" class="play"></button><input type="range" min="0" max="1000" value="0" aria-label="時間"></div>
 <div class="row"><button type="button" class="back">上一步</button><span class="n"></span><button type="button" class="next main">下一步</button></div>`
   const $ = (s) => root.querySelector(s)
-  const svg = $('svg')
+  const done = () => t >= steps[step].end - 1e-6
+  function draw() {
+    $('svg').setAttribute('viewBox', view(step))
+    $('svg').innerHTML = picture(step, t)
+    $('input').value = (t / (steps[step].end || 1)) * 1000
+    $('.play').textContent = playing ? '暫停' : done() ? '再看一次' : '播放'
+  }
+  function go(n) {
+    step = n; t = 0; playing = !calm && n > 0
+    const end = n === steps.length - 1
+    $('.say').innerHTML = steps[n].say(guess)
+    $('.pick').style.display = n ? 'none' : ''
+    $('.run').style.display = n ? '' : 'none'
+    $('.back').disabled = n === 0
+    $('.next').disabled = n === 0 && !guess
+    $('.next').style.display = end ? 'none' : ''
+    $('.n').textContent = end ? '看完了，換你答下面的題目' : `${n + 1} / ${steps.length}`
+    draw(); if (playing) tick()
+  }
+  function tick() {
+    last = performance.now()
+    const f = (now) => {
+      if (!playing) return
+      t += (now - last) / steps[step].ms; last = now
+      if (done()) { t = steps[step].end; playing = false }
+      draw(); if (playing) id = requestAnimationFrame(f)
+    }
+    cancelAnimationFrame(id); id = requestAnimationFrame(f)
+  }
+  $('.pick').addEventListener('click', (e) => { if (e.target.tagName !== 'BUTTON') return; guess = e.target.textContent; go(1) })
+  $('.play').addEventListener('click', () => { if (done()) t = 0; playing = !playing; draw(); if (playing) tick() })
+  $('input').addEventListener('input', (e) => { playing = false; t = (e.target.value / 1000) * steps[step].end; draw() })
+  $('.back').addEventListener('click', () => go(step - 1))
+  $('.next').addEventListener('click', () => go(step + 1))
+  go(0)
+}
+const line = (x1, y1, x2, y2, more = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" ${more}/>`
+
+// ① 單位圓：簡諧運動從一點到另一點要多久（t＝幾個週期）
+function circle(root) {
+  const CX = 190, CY = 142, R = 112, Y = 330
+  const steps = [
+    { say: () => '方塊接在彈簧上，從 <i>x</i> = <i>A</i> 放手往左走。<br><b class="a"><i>A</i> → <i>A</i>/2</b> 和 <b class="b"><i>A</i>/2 → 0</b> 一樣長。哪一段花的時間比較久？先猜，猜錯沒關係。', end: 0, ms: 1 },
+    { say: (guess) => `${guess ? `你猜「${guess}」。看一次：` : ''}每隔<b>一樣的時間</b>留一個影子。<br>數格子：<b class="a">外面這段 4 格</b>，<b class="b">裡面這段 2 格</b>。剛放手時走得慢，所以外面比較久。`, end: 1 / 4, ms: 16000 },
+    { say: () => '到底久多少？在方塊正上方畫一個半徑 <i>A</i> 的圓，讓一個點<b>等速</b>繞圈。<br>看虛線：方塊永遠在這個點的正下方。拖下面的滑桿試試看。', end: 1, ms: 7000 },
+    { say: () => '點轉了角度 <i>θ</i>，虛線往下就是方塊的位置：<b><i>x</i> = <i>A</i> cos <i>θ</i></b>。<br>點是等速的，轉一圈 360° 就是一個週期 <i>T</i>。所以<b>看角度就知道時間</b>。', end: 1, ms: 7000 },
+    { say: () => '方塊到 <i>A</i>/2 時 cos <i>θ</i> = 1/2，<i>θ</i> = 60°。<br><b class="a">60° 是一圈的 1/6 → <i>T</i>/6</b>。剩下到 90° 只有 <b class="b">30°，一圈的 1/12 → <i>T</i>/12</b>。一樣長的路，外面花兩倍的時間。', end: 1 / 4, ms: 16000 },
+  ]
   const pos = (a) => [CX + R * Math.cos(a), CY - R * Math.sin(a)]
   const sector = (a, b, c) => { const p = pos(a), q = pos(b); return `<path d="M${CX} ${CY}L${p}A${R} ${R} 0 0 0 ${q}Z" fill="var(${c})" fill-opacity=".22" stroke="var(${c})" stroke-width="2"/>` }
-  const line = (x1, y1, x2, y2, more = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" ${more}/>`
-  function draw() {
+  function draw(step, t) {
     const a = 2 * Math.PI * t, [px, py] = pos(a), h = CX + R / 2
     let s = ''
     if (step >= 2) {
@@ -68,40 +107,47 @@ function circle(root) {
     s += `<path d="M24 ${Y}h8${Array.from({ length: 12 }, (_, i) => `L${32 + ((L - 16) * (i + 0.5)) / 12} ${Y + (i % 2 ? 9 : -9)}`).join('')}L${px - 24} ${Y}H${px - 16}" fill="none" stroke="currentColor" stroke-width="1.8"/>`
     s += `<rect x="${px - 16}" y="${Y - 16}" width="32" height="32" rx="3" fill="var(--hw-hint-bg)" stroke="currentColor" stroke-width="2"/><circle cx="${px}" cy="${Y}" r="2.5" fill="currentColor"/>`
     if (step === 3) s += `<text class="u" x="14" y="24">θ = ${Math.round(t * 360)}°</text><text class="u" x="14" y="46">t = ${t.toFixed(2)} T</text><text class="u" x="${290}" y="24">x = ${(Math.cos(a) || 0).toFixed(2).replace('-', '−')} A</text>`
-    svg.setAttribute('viewBox', step < 2 ? '0 270 380 122' : '0 0 380 392')
-    svg.innerHTML = s
-    $('input').value = (t / (steps[step].end || 1)) * 1000
-    $('.play').textContent = playing ? '暫停' : t >= steps[step].end - 1e-6 ? '再看一次' : '播放'
+    return s
   }
-  function go(n) {
-    step = n; t = 0; playing = !calm && n > 0
-    $('.say').innerHTML = steps[n].say()
-    $('.pick').style.display = n ? 'none' : ''
-    $('.run').style.display = n ? '' : 'none'
-    $('.back').disabled = n === 0
-    $('.next').disabled = n === 0 && !guess
-    $('.next').style.display = n === steps.length - 1 ? 'none' : ''
-    $('.n').textContent = n === steps.length - 1 ? '看完了，換你答下面那題' : `${n + 1} / ${steps.length}`
-    draw(); if (playing) tick()
-  }
-  function tick() {
-    last = performance.now()
-    const f = (now) => {
-      if (!playing) return
-      t += (now - last) / (step === 1 || step === 4 ? 16000 : 7000); last = now
-      if (t >= steps[step].end) { t = steps[step].end; playing = false }
-      draw(); if (playing) id = requestAnimationFrame(f)
-    }
-    cancelAnimationFrame(id); id = requestAnimationFrame(f)
-  }
-  let id = 0
-  $('.pick').addEventListener('click', (e) => { if (e.target.tagName !== 'BUTTON') return; guess = e.target.textContent; go(1) })
-  $('.play').addEventListener('click', () => { if (t >= steps[step].end - 1e-6) t = 0; playing = !playing; draw(); if (playing) tick() })
-  $('input').addEventListener('input', (e) => { playing = false; t = (e.target.value / 1000) * steps[step].end; draw() })
-  $('.back').addEventListener('click', () => go(step - 1))
-  $('.next').addEventListener('click', () => go(step + 1))
-  go(0)
+  player(root, { label: '方塊在彈簧上來回，上面的圓有一個等速繞圈的點，點的正下方就是方塊', picks: ['外面那段', '一樣久', '裡面那段'], steps, view: (n) => (n < 2 ? '0 270 380 122' : '0 0 380 392'), draw })
 }
-const kinds = { circle }
+
+// ② 兩個單擺一起放：質量、擺角、繩長、重力，哪個會改變週期（t＝幾個「繩長 L 的週期」）
+function pendulum(root) {
+  const X = [105, 275], Y = 26, F = '<b class="b">拉回來的力</b>'
+  // 每一步左右兩個擺：L 繩長（畫面）、a 最大擺角（度）、T 週期、f 箭頭最長、r 球半徑、name 標示
+  const same = { L: 200, a: 10, T: 1, f: 30, r: 11 }
+  const pairs = [
+    [{ ...same, name: 'm' }, { ...same, r: 15, name: '2m' }],
+    [{ ...same, name: 'm' }, { ...same, r: 15, f: 60, name: '2m' }],
+    [{ ...same, a: 5, name: '5°' }, { ...same, f: 60, name: '10°' }],
+    [{ ...same, L: 52, a: 15, f: 38, name: 'L' }, { ...same, L: 208, a: 15, f: 38, T: 2, name: '4L' }],
+    [{ ...same, f: 60, name: '地球 g' }, { ...same, f: 10, T: Math.sqrt(6), name: '月球 g/6' }],
+  ]
+  const steps = [
+    { say: () => '兩個單擺<b>繩子一樣長</b>，右邊的球<b>重 2 倍</b>。拉到一樣的角度，同時放手。<br>哪一個先擺回來？先猜。', end: 0, ms: 1 },
+    { say: (g) => `${g ? `你猜「${g}」。結果<b>同時</b>。` : ''}<br>右邊${F}是 2 倍，但球也重 2 倍、難推 2 倍，剛好抵消，加速度一樣。<b>質量不影響週期。</b>`, end: 3, ms: 3200 },
+    { say: () => `右邊拉開的角度是 2 倍，還是<b>同時</b>。<br>右邊要走的路是 2 倍，但${F}也是 2 倍，跑得也快 2 倍。<b>擺角小的時候，擺幅不影響週期。</b>`, end: 3, ms: 3200 },
+    { say: () => `右邊的<b>繩子是 4 倍長</b>，球和角度都一樣。${F}一樣大，加速度就一樣，可是路是 4 倍長。<br>從靜止走 4 倍的路要 2 倍的時間（<i>d</i> = ½<i>at</i>²），所以<b>繩長 4 倍，週期 2 倍</b>。數數看來回幾次。`, end: 4, ms: 2600 },
+    { say: () => `右邊拿到<b>月球</b>，重力只剩 1/6。球的質量沒變，一樣難推，${F}卻變小，所以擺得慢。<br>會改變週期的只有<b>繩長和重力</b>：<b style="white-space:nowrap"><i>T</i> = 2π√(<i>L</i>/<i>g</i>)</b>，式子裡沒有質量，也沒有擺角。`, end: Math.sqrt(6), ms: 3600 },
+  ]
+  const one = (p, x, t, step) => {
+    const q = ((p.a * Math.PI) / 180) * Math.cos((2 * Math.PI * t) / p.T), u = Math.cos((2 * Math.PI * t) / p.T)
+    const bx = x + p.L * Math.sin(q), by = Y + p.L * Math.cos(q), n = Math.floor(t / p.T + 1e-6)
+    let s = line(x - 42, Y, x + 42, Y, 'stroke-width="3"') + line(x, Y, x, Y + p.L + 24, 'stroke-dasharray="4 6" stroke-opacity=".35"') + line(x, Y, bx, by, 'stroke-width="2"')
+    s += `<circle cx="${bx}" cy="${by}" r="${p.r}" fill="var(--hw-hint-bg)" stroke="currentColor" stroke-width="2"/>`
+    const f = p.f * u
+    if (step && Math.abs(f) > 3) { // 切線方向，指回最低點
+      const d = Math.sign(f), g = f + d * p.r, sx = bx - d * p.r * Math.cos(q), sy = by + d * p.r * Math.sin(q), ex = bx - g * Math.cos(q), ey = by + g * Math.sin(q)
+      s += `<path d="M${sx} ${sy}L${ex} ${ey}M${ex + d * 8} ${ey - 5}L${ex} ${ey}L${ex + d * 8} ${ey + 5}" fill="none" stroke="var(--b)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`
+    }
+    s += `<text class="u" x="${x}" y="276" text-anchor="middle" style="font-weight:700">${p.name}</text>`
+    if (step) s += `<text class="u" x="${x}" y="298" text-anchor="middle">來回 ${n} 次</text>`
+    return s
+  }
+  player(root, { label: '兩個單擺同時放手，橘色箭頭是把球拉回最低點的力', picks: ['輕的', '同時', '重的'], steps, view: () => '0 14 380 292', draw: (n, t) => pairs[n].map((p, i) => one(p, X[i], t, n)).join('') })
+}
+
+const kinds = { circle, pendulum }
 for (const el of document.querySelectorAll('[data-sim]')) kinds[el.dataset.sim]?.(el)
 }
