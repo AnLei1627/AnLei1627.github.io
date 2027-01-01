@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://class-records.anlei-tutorboard.workers.dev; img-src https://class-records.anlei-tutorboard.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://class-records.anlei-tutorboard.workers.dev; img-src https://class-records.anlei-tutorboard.workers.dev blob:; base-uri 'none'; form-action 'none'">
 <meta name="api" content="https://class-records.anlei-tutorboard.workers.dev">
 <title>上課紀錄</title>
 <link rel="stylesheet" href="style.css">
@@ -34,9 +34,17 @@
 </div>
 <div id="app" hidden>
   <div class="top"><div><strong id="name"></strong><span id="course"></span></div><a class="link" id="back" href="./" hidden>換學生</a><button class="link" id="out" data-t="out">換代碼</button></div>
-  <nav class="tabs" data-tl="tabs" aria-label="切換"><a id="tab-lesson" href="#" data-t="latest">最新一堂</a><a id="tab-list" href="#list" data-t="records">上課紀錄</a><a id="tab-boards" href="#boards" data-t="boardsTab">白板</a></nav>
+  <nav class="tabs" data-tl="tabs" aria-label="切換"><a id="tab-lesson" href="#" data-t="latest">最新一堂</a><a id="tab-list" href="#list" data-t="records">上課紀錄</a><a id="tab-boards" href="#boards" data-t="boardsTab">白板</a><a id="tab-ask" href="#ask" hidden><span data-t="askTab">問題</span><b id="ask-n" hidden></b></a></nav>
   <div class="wrap" id="view-lesson"><article id="lesson"></article><nav id="all" data-tl="all" aria-label="所有上課紀錄"><h2 data-t="all">所有上課紀錄</h2><ol id="list"></ol></nav></div>
   <section class="wrap one" id="view-list" hidden><h1 class="t" tabindex="-1" data-t="records">上課紀錄</h1><p class="sub" id="list-sub"></p><ol class="cards" id="cards"></ol></section>
+  <section class="wrap one" id="view-ask" hidden>
+    <h1 class="t" tabindex="-1" data-t="askTitle">不會的題目</h1><p class="sub" id="ask-sub"></p>
+    <div class="askbar"><label class="btn" id="ask-cam"><span data-t="askCam">拍照</span><input type="file" accept="image/*" capture="environment"></label><label class="btn second" id="ask-pick"><span data-t="askPick">選照片</span><input type="file" accept="image/*" multiple></label></div>
+    <p class="err" id="ask-err" role="alert"></p>
+    <div id="ask-new"></div>
+    <h2 id="ask-h-open"></h2><div id="ask-open"></div>
+    <details id="ask-past" hidden><summary id="ask-h-done"></summary><div id="ask-done"></div></details>
+  </section>
   <section class="wrap one" id="view-boards" hidden><h1 class="t" tabindex="-1" data-t="boardsTab">白板</h1><p class="sub" id="boards-sub"></p><ol class="grid" id="grid"></ol></section>
 </div>
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" data-tl="board" aria-label="上課白板" hidden>
